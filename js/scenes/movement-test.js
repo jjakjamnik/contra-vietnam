@@ -39,7 +39,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     </header>
     <div class="game-scoreboard" aria-label="Wynik i życia">
       <div class="score-line"><span>1UP</span><strong>000000</strong></div>
-      <div class="lives-line"><span>ŻYCIA</span><strong>♥ ♥ ♥</strong></div>
+      <div class="lives-line"><span>ŻYCIA</span><strong class="life-icons" aria-label="3 życia"><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""></strong></div>
     </div>
     <div class="test-world">
       <img class="test-stage-background" src="assets/stages/stage-0-desert-2.jpg" alt="">
