@@ -1,18 +1,16 @@
+// First pass using the freshly extracted ContraSheet1 sprites.
+// These assignments are intentionally easy to revise after the visual test.
+const SPRITE = (n) => `assets/sprites/extracted/sprite_${String(n).padStart(3, "0")}.png`;
 const SPRITES = {
-  idle: "assets/sprites/raw/contra/sprite_02.png",
-  walk: [
-    "assets/sprites/raw/contra/sprite_02.png",
-    "assets/sprites/raw/contra/sprite_03.png",
-    "assets/sprites/raw/contra/sprite_04.png",
-    "assets/sprites/raw/contra/sprite_05.png"
-  ],
-  jump: ["assets/sprites/raw/contra/sprite_06.png"],
-  fireSide: "assets/sprites/raw/contra/sprite_0d.png",
-  fireUp: "assets/sprites/raw/contra/sprite_06.png",
-  fireDiagonal: "assets/sprites/raw/contra/sprite_08.png",
-  fireDown: "assets/sprites/raw/contra/sprite_0f.png",
-  fireJump: "assets/sprites/raw/contra/sprite_0e.png",
-  prone: "assets/sprites/raw/contra/sprite_17.png"
+  idle: SPRITE(56),
+  walk: [SPRITE(56), SPRITE(57), SPRITE(58), SPRITE(59)],
+  jump: [SPRITE(60)],
+  fireSide: SPRITE(9),
+  fireUp: SPRITE(1),
+  fireDiagonal: SPRITE(5),
+  fireDown: SPRITE(21),
+  fireJump: SPRITE(35),
+  prone: SPRITE(49)
 };
 
 export function startMovementTest({ playerCount = 1, onExit }) {
@@ -20,7 +18,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   root.className = "movement-test";
   root.innerHTML = `
     <header class="test-hud">
-      <div>CONTRA VIETNAM <span>— TEST RUCHU I OGNIA</span></div>
+      <div>CONTRA VIETNAM <span>— TEST RUCHU I OGNIA · NOWE SPRITY</span></div>
       <div class="test-hint">A / D lub ← / → RUCH &nbsp; SPACE SKOK &nbsp; ↓ KUCANIE &nbsp; Z STRZAŁ &nbsp; ↑ CELUJ &nbsp; ESC MENU</div>
     </header>
     <div class="test-world">
@@ -28,7 +26,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       <div class="test-ground"></div>
       <div class="test-player"><img alt="Bohater Contra"></div>
     </div>
-    <footer class="test-footer">TEST MECHANIKI POSTACI · ${playerCount} GRACZ</footer>
+    <footer class="test-footer">NOWE SPRITY · MAPOWANIE WSTĘPNE · ${playerCount} GRACZ</footer>
   `;
   document.body.append(root);
 
@@ -81,18 +79,16 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     if (crouching && onGround) {
       setSprite(SPRITES.prone);
     } else if (!onGround) {
-      // Use the original jump+shoot pose while firing in mid-air.
       jumpClock += dt;
       setSprite(firing ? SPRITES.fireJump : SPRITES.jump[Math.floor(jumpClock / 0.12) % SPRITES.jump.length]);
     } else if (firing) {
-      // Keep the correct aiming pose for the entire time the direction is held.
       if (aim.pose === "up") setSprite(SPRITES.fireUp);
       else if (aim.pose === "diagonal" && aim.y < 0) setSprite(SPRITES.fireDiagonal);
       else if (aim.pose === "down" || (aim.pose === "diagonal" && aim.y > 0)) setSprite(SPRITES.fireDown);
       else setSprite(SPRITES.fireSide);
     } else if (moveDirection !== 0) {
       walkClock += dt;
-      const idx = Math.floor(walkClock / 0.11) % SPRITES.walk.length;
+      const idx = Math.floor(walkClock / 0.13) % SPRITES.walk.length;
       setSprite(SPRITES.walk[idx]);
     } else {
       walkClock = 0;
