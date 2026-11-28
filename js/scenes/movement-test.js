@@ -162,11 +162,12 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     if (!running) return;
     const dt = Math.min((time - last) / 1000 || 0, 0.033);
     last = time;
-    const left = keys.has("arrowleft") || keys.has("a");
-    const right = keys.has("arrowright") || keys.has("d");
     const firing = keys.has("z");
     const aim = getAimDirection();
-    // Down+Z means fire down, not crouch. Down alone still crouches.
+    // While firing, arrows aim without moving; A/D remain available for movement.
+    const left = keys.has("a") || (!firing && keys.has("arrowleft"));
+    const right = keys.has("d") || (!firing && keys.has("arrowright"));
+    // Down+Z aims down; Down alone crouches.
     crouching = onGround && !firing && (keys.has("arrowdown") || keys.has("s"));
     moveDirection = crouching ? 0 : (right ? 1 : left ? -1 : 0);
     if (moveDirection) facing = moveDirection;
