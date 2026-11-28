@@ -1,3 +1,5 @@
+import { STAGE_0_COLLISION } from "../../assets/stages/stage-0/collision.js";
+
 // Confirmed Bill sprite map from the user's visual catalog review (ContraSheet1).
 const SPRITE = (n) => `assets/sprites/extracted/sprite_${String(n).padStart(3, "0")}.png`;
 const SPRITES = {
@@ -38,6 +40,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     </header>
     <div class="test-world">
       <img class="test-stage-background" src="assets/stages/stage-0/Stage01-Desert-Background.jpg" alt="">
+      <div class="test-collision-layer" aria-hidden="true"></div>
       <div class="test-player"><img alt="Bohater Contra"></div>
     </div>
     <footer class="test-footer">MAPOWANIE SPRITE’ÓW BILLA · ${playerCount} GRACZ</footer>
@@ -54,7 +57,30 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   stageBackground.style.width = `${stageWidth}px`;
   stageBackground.style.height = `${world.clientHeight * 0.6}px`;
   stageBackground.style.bottom = `${world.clientHeight * 0.2}px`;
-  const platforms = []; // The authored panorama supplies the terrain; no test platforms.
+  const collisionLayer = root.querySelector(".test-collision-layer");
+  const surfaces = STAGE_0_COLLISION.surfaces;
+  let collisionDebug = false;
+
+  function drawCollisionMap() {
+    collisionLayer.replaceChildren();
+    collisionLayer.classList.toggle("is-visible", collisionDebug);
+    for (const surface of surfaces) {
+      const line = document.createElement("div");
+      line.className = "test-collision-line";
+      line.dataset.surface = surface.id;
+      line.style.left = `${surface.start * stageScale}px`;
+      line.style.width = `${(surface.end - surface.start) * stageScale}px`;
+      line.style.bottom = `${world.clientHeight * 0.30 + surface.height * stageScale}px`;
+      collisionLayer.append(line);
+    }
+  }
+
+  function surfaceAt(worldX) {
+    const imageX = worldX / stageScale;
+    return surfaces.find(surface => imageX >= surface.start && imageX <= surface.end) || null;
+  }
+
+  drawCollisionMap();
   const player = root.querySelector(".test-player");
   const img = player.querySelector("img");
   const spriteCache = new Map();
@@ -77,9 +103,6 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   let jumpClock = 0;
   let fireClock = 0;
   let running = true;
-  let lastDownTap = -Infinity;
-  let ignoredPlatform = null;
-  let ignorePlatformUntil = 0;
   const keys = new Set();
   const shots = [];
   const gravity = 1450;
@@ -219,28 +242,45 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       previousMoveDirection = moveDirection;
     }
     if (moveDirection) facing = moveDirection;
-    if (moveDirection) x += moveDirection * speed * dt;
+    if (moveDirection && onGround) {
+      const nextX = Math.max(0, Math.min(stageWidth - 54, x + moveDirection * speed * dt));
+      const currentSurface = surfaceAt(x + 27);
+      const nextSurface = surfaceAt(nextX + 27);
+      if (nextSurface && currentSurface && Math.abs(nextSurface.height - currentSurface.height) * stageScale <= 14 * stageScale) {
+        x = nextX;
+        y = nextSurface.height * stageScale;
+      } else if (!nextSurface) {
+        // Walking beyond the edge is allowed, but gravity takes over immediately.
+        x = nextX;
+        onGround = false;
+        vy = 0;
+      }
+      // A higher ledge is not an automatic step: jump onto it instead.
+    } else if (moveDirection && !onGround) {
+      x += moveDirection * speed * dt;
+    }
     x = Math.max(0, Math.min(stageWidth - 54, x));
 
     if (!onGround) {
       const previousY = y;
       vy -= gravity * dt;
       y += vy * dt;
-      let landed = false;
       if (vy <= 0) {
         const feetLeft = x + 7;
         const feetRight = x + 47;
-        const now = performance.now();
-        for (const p of platforms) {
-          if (p.id === ignoredPlatform && now < ignorePlatformUntil) continue;
-          const overlaps = feetRight > p.x * stageWidth && feetLeft < (p.x + p.width) * stageWidth;
-          if (overlaps && previousY >= p.height && y <= p.height) {
-            y = p.height; vy = 0; onGround = true; landed = true; ignoredPlatform = null; break;
+        for (const surface of surfaces) {
+          const left = surface.start * stageScale;
+          const right = surface.end * stageScale;
+          const surfaceY = surface.height * stageScale;
+          const overlaps = feetRight > left && feetLeft < right;
+          if (overlaps && previousY >= surfaceY && y <= surfaceY) {
+            y = surfaceY;
+            vy = 0;
+            onGround = true;
+            break;
           }
         }
       }
-      if (!landed && y <= 0) { y = 0; vy = 0; onGround = true; }
-      if (ignoredPlatform && performance.now() >= ignorePlatformUntil) ignoredPlatform = null;
     }
 
     if (firing) {
@@ -272,14 +312,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       jumpClock = 0;
       onGround = false;
     }
-    if (key === "arrowdown" && !event.repeat) {
-      const now = performance.now();
-      if (now - lastDownTap <= 280 && onGround && y > 0) {
-        const current = platforms.find(p => Math.abs(p.height - y) < 2);
-        if (current) { ignoredPlatform = current.id; ignorePlatformUntil = now + 420; onGround = false; vy = -110; }
-      }
-      lastDownTap = now;
-    }
+    if (key === "F2") { collisionDebug = !collisionDebug; drawCollisionMap(); }
     keys.add(key);
     if (key === "arrowleft") facing = -1;
     if (key === "arrowright") facing = 1;
@@ -292,6 +325,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     stageBackground.style.width = `${stageWidth}px`;
     stageBackground.style.height = `${world.clientHeight * 0.6}px`;
     stageBackground.style.bottom = `${world.clientHeight * 0.2}px`;
+    drawCollisionMap();
   }
   function cleanup() {
     running = false;
