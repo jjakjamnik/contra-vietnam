@@ -80,10 +80,10 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     const down = keys.has("arrowdown");
     // Arrow-key combinations select all eight Contra firing directions.
     if (up && down) return { x: facing, y: 0, pose: "side" };
-    if (up && left) return { x: -Math.SQRT1_2, y: -Math.SQRT1_2, pose: "diagonal" };
-    if (up && right) return { x: Math.SQRT1_2, y: -Math.SQRT1_2, pose: "diagonal" };
-    if (down && left) return { x: -Math.SQRT1_2, y: Math.SQRT1_2, pose: "diagonal" };
-    if (down && right) return { x: Math.SQRT1_2, y: Math.SQRT1_2, pose: "diagonal" };
+    if (up && left) return { x: -Math.SQRT1_2, y: -Math.SQRT1_2, pose: "upDiagonal" };
+    if (up && right) return { x: Math.SQRT1_2, y: -Math.SQRT1_2, pose: "upDiagonal" };
+    if (down && left) return { x: -Math.SQRT1_2, y: Math.SQRT1_2, pose: "downDiagonal" };
+    if (down && right) return { x: Math.SQRT1_2, y: Math.SQRT1_2, pose: "downDiagonal" };
     if (up) return { x: 0, y: -1, pose: "up" };
     if (down) return { x: 0, y: 1, pose: "down" };
     if (left) return { x: -1, y: 0, pose: "side" };
