@@ -35,9 +35,12 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   root.className = "movement-test";
   root.innerHTML = `
     <header class="test-hud">
-      <div>CONTRA VIETNAM <span>— TEST RUCHU I OGNIA · SPRITY BILLA</span></div>
-      <div class="test-hint">A / D lub ← / → RUCH TAKŻE PODCZAS STRZAŁU &nbsp; SPACE SKOK &nbsp; ↓ KUCANIE &nbsp; Z STRZAŁ &nbsp; ↑ CELUJ &nbsp; U KOLIZJE &nbsp; ESC MENU</div>
+      <div>CONTRA VIETNAM</div>
     </header>
+    <div class="game-scoreboard" aria-label="Wynik i życia">
+      <div class="score-line"><span>1UP</span><strong>000000</strong></div>
+      <div class="lives-line"><span>ŻYCIA</span><strong>♥ ♥ ♥</strong></div>
+    </div>
     <div class="test-world">
       <img class="test-stage-background" src="assets/stages/stage-0-desert-2.jpg" alt="">
       <div class="test-collision-layer" aria-hidden="true"></div>
