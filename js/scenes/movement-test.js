@@ -111,7 +111,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     } else if (crouching) {
       setSpriteNumber(SPRITES.crouch[facing < 0 ? "left" : "right"]);
     } else if (firing && moveDirection !== 0 && aim.pose === "side") {
-      animateFrames(SPRITES.fireSideWalk[facing < 0 ? "left" : "right"], dt, 0.10);
+      animateFrames(SPRITES.fireSideWalk[facing < 0 ? "left" : "right"], dt, 0.075);
     } else if (firing && aim.pose === "upDiagonal") {
       animateFrames(SPRITES.fireDiagonal[aim.x < 0 ? "upLeft" : "upRight"], dt, 0.11);
     } else if (firing && aim.pose === "downDiagonal") {
@@ -134,7 +134,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     player.classList.toggle("is-prone", false);
     player.classList.toggle("is-firing", firing && onGround && !crouching);
     player.classList.toggle("is-air-firing", firing && !onGround);
-    player.classList.toggle("is-aiming-up", firing && (aim.pose === "up" || aim.pose === "upDiagonal") && onGround && !crouching);
+    player.classList.toggle("is-aiming-up", firing && aim.pose === "up" && onGround && !crouching);
     player.dataset.aim = firing ? aim.pose : "none";
   }
 
