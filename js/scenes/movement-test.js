@@ -1,16 +1,26 @@
-// First pass using the freshly extracted ContraSheet1 sprites.
-// These assignments are intentionally easy to revise after the visual test.
+// Confirmed Bill sprite map from the user's visual catalog review (ContraSheet1).
 const SPRITE = (n) => `assets/sprites/extracted/sprite_${String(n).padStart(3, "0")}.png`;
 const SPRITES = {
-  idle: SPRITE(56),
-  walk: [SPRITE(56), SPRITE(57), SPRITE(58), SPRITE(59)],
-  jump: [SPRITE(60)],
-  fireSide: SPRITE(9),
-  fireUp: SPRITE(1),
-  fireDiagonal: SPRITE(5),
-  fireDown: SPRITE(21),
-  fireJump: SPRITE(35),
-  prone: SPRITE(49)
+  stand: {
+    upLeft: [1, 3], upRight: [2, 4],
+    sideLeft: [5, 7], sideRight: [6, 8]
+  },
+  fireDiagonal: {
+    upLeft: [9, 10, 13, 21, 22],
+    upRight: [11, 12, 14, 23, 24],
+    downLeft: [15, 16, 19], downRight: [17, 18, 20]
+  },
+  run: { left: [25, 26, 29], right: [27, 28, 30] },
+  jump: {
+    left: [31, 32, 37, 38, 40],
+    right: [33, 34, 39]
+  },
+  water: { standLeft: 51, standRight: 52, swimLeft: 53, swimRight: 54, dive: 55 },
+  stage2: { standFire: 56, obstacle: 57, runForward: [58, 59], proneFire: 60, death: 61 },
+  death: {
+    right: [41, 42, 45, 46, 49],
+    left: [43, 44, 47, 48, 50]
+  }
 };
 
 export function startMovementTest({ playerCount = 1, onExit }) {
@@ -18,7 +28,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   root.className = "movement-test";
   root.innerHTML = `
     <header class="test-hud">
-      <div>CONTRA VIETNAM <span>— TEST RUCHU I OGNIA · NOWE SPRITY</span></div>
+      <div>CONTRA VIETNAM <span>— TEST RUCHU I OGNIA · SPRITY BILLA</span></div>
       <div class="test-hint">A / D lub ← / → RUCH &nbsp; SPACE SKOK &nbsp; ↓ KUCANIE &nbsp; Z STRZAŁ &nbsp; ↑ CELUJ &nbsp; ESC MENU</div>
     </header>
     <div class="test-world">
@@ -26,7 +36,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       <div class="test-ground"></div>
       <div class="test-player"><img alt="Bohater Contra"></div>
     </div>
-    <footer class="test-footer">NOWE SPRITY · MAPOWANIE WSTĘPNE · ${playerCount} GRACZ</footer>
+    <footer class="test-footer">MAPOWANIE SPRITE’ÓW BILLA · ${playerCount} GRACZ</footer>
   `;
   document.body.append(root);
 
@@ -53,8 +63,14 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   const shotSpeed = 560;
   const fireInterval = 0.14;
 
-  function setSprite(src) {
+  function setSpriteNumber(n) {
+    const src = SPRITE(n);
     if (img.getAttribute("src") !== src) img.src = src;
+  }
+
+  function animateFrames(frames, dt, rate = 0.12) {
+    walkClock += dt;
+    setSpriteNumber(frames[Math.floor(walkClock / rate) % frames.length]);
   }
 
   function getAimDirection() {
@@ -76,31 +92,34 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   }
 
   function updateSprite(dt, firing, aim) {
-    if (crouching && onGround) {
-      setSprite(SPRITES.prone);
-    } else if (!onGround) {
-      jumpClock += dt;
-      setSprite(firing ? SPRITES.fireJump : SPRITES.jump[Math.floor(jumpClock / 0.12) % SPRITES.jump.length]);
+    if (!onGround) {
+      animateFrames(SPRITES.jump[facing < 0 ? "left" : "right"], dt, 0.11);
+    } else if (crouching) {
+      // No crouch pose was identified in Sheet1; use the corresponding ready pose for now.
+      setSpriteNumber(SPRITES.stand[facing < 0 ? "sideLeft" : "sideRight"][0]);
+    } else if (firing && aim.pose === "upDiagonal") {
+      animateFrames(SPRITES.fireDiagonal[aim.x < 0 ? "upLeft" : "upRight"], dt, 0.11);
+    } else if (firing && aim.pose === "downDiagonal") {
+      animateFrames(SPRITES.fireDiagonal[aim.x < 0 ? "downLeft" : "downRight"], dt, 0.11);
+    } else if (firing && aim.pose === "up") {
+      animateFrames(SPRITES.stand[facing < 0 ? "upLeft" : "upRight"], dt, 0.18);
     } else if (firing) {
-      if (aim.pose === "up") setSprite(SPRITES.fireUp);
-      else if (aim.pose === "diagonal" && aim.y < 0) setSprite(SPRITES.fireDiagonal);
-      else if (aim.pose === "down" || (aim.pose === "diagonal" && aim.y > 0)) setSprite(SPRITES.fireDown);
-      else setSprite(SPRITES.fireSide);
+      animateFrames(SPRITES.stand[facing < 0 ? "sideLeft" : "sideRight"], dt, 0.18);
     } else if (moveDirection !== 0) {
-      walkClock += dt;
-      const idx = Math.floor(walkClock / 0.13) % SPRITES.walk.length;
-      setSprite(SPRITES.walk[idx]);
+      animateFrames(SPRITES.run[facing < 0 ? "left" : "right"], dt, 0.12);
     } else {
+      // The supplied sheet has no separately identified neutral idle frame.
+      setSpriteNumber(SPRITES.stand[facing < 0 ? "sideLeft" : "sideRight"][0]);
       walkClock = 0;
-      setSprite(SPRITES.idle);
     }
-    player.classList.toggle("face-left", facing < 0);
+    // Left/right are separate source sprites, so never mirror them with CSS.
+    player.classList.remove("face-left");
     player.classList.toggle("is-crouching", crouching && onGround);
     player.classList.toggle("is-jumping", !onGround);
-    player.classList.toggle("is-prone", crouching && onGround);
+    player.classList.toggle("is-prone", false);
     player.classList.toggle("is-firing", firing && onGround && !crouching);
     player.classList.toggle("is-air-firing", firing && !onGround);
-    player.classList.toggle("is-aiming-up", firing && aim.pose === "up" && onGround && !crouching);
+    player.classList.toggle("is-aiming-up", firing && (aim.pose === "up" || aim.pose === "upDiagonal") && onGround && !crouching);
     player.dataset.aim = firing ? aim.pose : "none";
   }
 
