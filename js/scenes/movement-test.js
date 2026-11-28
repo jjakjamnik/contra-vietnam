@@ -56,16 +56,32 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     if (img.getAttribute("src") !== src) img.src = src;
   }
 
-  function updateSprite(dt, firing, aimUp) {
+  function getAimDirection() {
+    const left = keys.has("arrowleft");
+    const right = keys.has("arrowright");
+    const up = keys.has("arrowup");
+    const down = keys.has("arrowdown");
+    // Arrow-key combinations select all eight Contra firing directions.
+    if (up && down) return { x: facing, y: 0, pose: "side" };
+    if (up && left) return { x: -Math.SQRT1_2, y: -Math.SQRT1_2, pose: "diagonal" };
+    if (up && right) return { x: Math.SQRT1_2, y: -Math.SQRT1_2, pose: "diagonal" };
+    if (down && left) return { x: -Math.SQRT1_2, y: Math.SQRT1_2, pose: "diagonal" };
+    if (down && right) return { x: Math.SQRT1_2, y: Math.SQRT1_2, pose: "diagonal" };
+    if (up) return { x: 0, y: -1, pose: "up" };
+    if (down) return { x: 0, y: 1, pose: "down" };
+    if (left) return { x: -1, y: 0, pose: "side" };
+    if (right) return { x: 1, y: 0, pose: "side" };
+    return { x: facing, y: 0, pose: "side" };
+  }
+
+  function updateSprite(dt, firing, aim) {
     if (crouching && onGround) {
       setSprite(SPRITES.prone);
     } else if (!onGround) {
       jumpClock += dt;
       setSprite(SPRITES.jump[Math.floor(jumpClock / 0.12) % SPRITES.jump.length]);
     } else if (firing) {
-      // The old sprite_06 was not a clear horizontal rifle pose.
-      // Use the standing weapon pose for side/diagonal fire and the raised-arm pose for vertical fire.
-      setSprite(aimUp ? SPRITES.fireUp : SPRITES.fireSide);
+      setSprite(aim.pose === "up" ? SPRITES.fireUp : SPRITES.fireSide);
     } else if (moveDirection !== 0) {
       walkClock += dt;
       const idx = Math.floor(walkClock / 0.11) % SPRITES.walk.length;
@@ -79,17 +95,16 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     player.classList.toggle("is-jumping", !onGround);
     player.classList.toggle("is-prone", crouching && onGround);
     player.classList.toggle("is-firing", firing && onGround && !crouching);
-    player.classList.toggle("is-aiming-up", firing && aimUp && onGround && !crouching);
+    player.classList.toggle("is-aiming-up", firing && aim.pose === "up" && onGround && !crouching);
+    player.dataset.aim = firing ? aim.pose : "none";
   }
 
-  function spawnShot(aimUp) {
+  function spawnShot(aim) {
     const shot = document.createElement("i");
     shot.className = "test-shot";
-    const dx = aimUp ? facing * Math.SQRT1_2 : facing;
-    const dy = aimUp ? -Math.SQRT1_2 : 0;
-    const muzzleX = x + (facing > 0 ? 44 : 8);
-    const muzzleY = world.clientHeight * 0.78 - y - (aimUp ? 53 : 43);
-    const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+    const muzzleX = x + (aim.x < -0.1 ? 8 : aim.x > 0.1 ? 44 : 27);
+    const muzzleY = world.clientHeight * 0.78 - y - (aim.y < -0.1 ? 55 : aim.y > 0.1 ? 23 : 43);
+    const angle = Math.atan2(aim.y, aim.x) * 180 / Math.PI;
     shot.style.left = `${muzzleX}px`;
     shot.style.top = `${muzzleY}px`;
     shot.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
@@ -98,8 +113,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       element: shot,
       x: muzzleX,
       y: muzzleY,
-      vx: dx * shotSpeed,
-      vy: dy * shotSpeed
+      vx: aim.x * shotSpeed,
+      vy: aim.y * shotSpeed
     });
   }
 
@@ -123,8 +138,10 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     last = time;
     const left = keys.has("arrowleft") || keys.has("a");
     const right = keys.has("arrowright") || keys.has("d");
-    const aimUp = keys.has("arrowup") || keys.has("w");
-    crouching = onGround && (keys.has("arrowdown") || keys.has("s"));
+    const firing = keys.has("z");
+    const aim = getAimDirection();
+    // Down+Z means fire down, not crouch. Down alone still crouches.
+    crouching = onGround && !firing && (keys.has("arrowdown") || keys.has("s"));
     moveDirection = crouching ? 0 : (right ? 1 : left ? -1 : 0);
     if (moveDirection) facing = moveDirection;
     if (moveDirection) x += moveDirection * speed * dt;
@@ -136,11 +153,10 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       if (y >= 0) { y = 0; vy = 0; onGround = true; }
     }
 
-    const firing = keys.has("z") || keys.has("j");
     if (firing) {
       fireClock -= dt;
       if (fireClock <= 0) {
-        spawnShot(aimUp);
+        spawnShot(aim);
         fireClock = fireInterval;
       }
     } else {
@@ -149,7 +165,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
 
     player.style.transform = `translate(${x}px, ${y}px)`;
     updateShots(dt);
-    updateSprite(dt, firing, aimUp);
+    updateSprite(dt, firing, aim);
     requestAnimationFrame(tick);
   }
 
@@ -164,6 +180,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       onGround = false;
     }
     keys.add(key);
+    if (key === "arrowleft") facing = -1;
+    if (key === "arrowright") facing = 1;
   }
   function keyup(event) { keys.delete(event.key.toLowerCase()); }
   function resize() { x = Math.max(0, Math.min(x, world.clientWidth - 54)); }
