@@ -236,3 +236,9 @@ body {
 .test-player.is-aiming-up.face-left img {
   transform:translateX(-50%) scaleX(-1) scale(1.5);
 }
+
+/* Dedicated low crouch sprites 035/036. */
+.test-player.is-crouching img { height:38px; max-width:none; transform:translateX(-50%); }
+/* Higher specificity prevents the generic standing-size rule from shrinking the up-aim pose. */
+.test-player.is-aiming-up:not(.is-jumping):not(.is-prone):not(.is-crouching) img { transform:translateX(-50%) scale(1.5); }
+.test-player.is-aiming-up:not(.is-jumping):not(.is-prone):not(.is-crouching).face-left img { transform:translateX(-50%) scaleX(-1) scale(1.5); }
