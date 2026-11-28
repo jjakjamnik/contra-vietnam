@@ -65,7 +65,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     el.className = "test-platform";
     el.style.left = (p.x * stageWidth) + "px";
     el.style.width = (p.width * stageWidth) + "px";
-    el.style.bottom = "calc(22% + " + p.height + "px)";
+    el.style.bottom = p.height + "px";
     platformLayer.append(el);
     return { ...p, el };
   });
