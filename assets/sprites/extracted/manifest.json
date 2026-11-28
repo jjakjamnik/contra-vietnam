@@ -1106,5 +1106,5 @@
       "opaque_pixel_area": 294
     }
   ],
-  "warning": "Connected components are numbered in reading order. Visually inspect and merge/split any poses that contain disconnected parts before gameplay mapping."
+  "warning": "Components are numbered in reading order. Visually inspect touching or disconnected artwork before gameplay mapping."
 }
