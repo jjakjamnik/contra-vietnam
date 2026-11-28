@@ -190,9 +190,9 @@ body {
 .test-player.is-jumping img { height:48px; }
 /* The crouch sprites are wide and short in the source sheet; keep their width
    close to Bill's normal standing width instead of scaling them to full height. */
-.test-player.is-crouching img { height:28px; }
+.test-player.is-crouching img { height:40px; }
 /* Up-aim frames use a slightly larger scale and remain on one stable frame. */
-.test-player.is-aiming-up img { height:78px; }
+.test-player.is-aiming-up img { height:96px; }
 .test-footer {
   position:absolute; z-index:5; left:0; right:0; bottom:3%;
   text-align:center; color:#d5c66a;
