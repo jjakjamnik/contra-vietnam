@@ -29,7 +29,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   root.innerHTML = `
     <header class="test-hud">
       <div>CONTRA VIETNAM <span>— TEST RUCHU I OGNIA · SPRITY BILLA</span></div>
-      <div class="test-hint">A / D lub ← / → RUCH &nbsp; SPACE SKOK &nbsp; ↓ KUCANIE &nbsp; Z STRZAŁ &nbsp; ↑ CELUJ &nbsp; ESC MENU</div>
+      <div class="test-hint">A / D lub ← / → RUCH TAKŻE PODCZAS STRZAŁU &nbsp; SPACE SKOK &nbsp; ↓ KUCANIE &nbsp; Z STRZAŁ &nbsp; ↑ CELUJ &nbsp; ESC MENU</div>
     </header>
     <div class="test-world">
       <div class="test-sky"></div>
@@ -124,8 +124,10 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   }
 
   function spawnShot(aim) {
-    const shot = document.createElement("i");
+    const shot = document.createElement("img");
     shot.className = "test-shot";
+    shot.src = "assets/sprites/extracted/ContraSheet8/sprite_077.png";
+    shot.alt = "";
     const muzzleX = x + (aim.x < -0.1 ? 8 : aim.x > 0.1 ? 44 : 27);
     // CSS moves Bill upward with a negative translateY, so the muzzle must
     // use the same signed world offset. This keeps shots attached to him in a jump.
@@ -164,9 +166,10 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     last = time;
     const firing = keys.has("z");
     const aim = getAimDirection();
-    // While firing, arrows aim without moving; A/D remain available for movement.
-    const left = keys.has("a") || (!firing && keys.has("arrowleft"));
-    const right = keys.has("d") || (!firing && keys.has("arrowright"));
+    // Movement remains available while firing: arrows or A/D move Bill,
+    // while Up/Down combined with Left/Right also select diagonal fire.
+    const left = keys.has("a") || keys.has("arrowleft");
+    const right = keys.has("d") || keys.has("arrowright");
     // Down+Z aims down; Down alone crouches.
     crouching = onGround && !firing && (keys.has("arrowdown") || keys.has("s"));
     moveDirection = crouching ? 0 : (right ? 1 : left ? -1 : 0);
