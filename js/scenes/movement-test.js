@@ -38,7 +38,6 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     </header>
     <div class="test-world">
       <img class="test-stage-background" src="assets/stages/stage-0/Stage01-Desert-Background.jpg" alt="">
-      <div class="test-platforms"></div>
       <div class="test-player"><img alt="Bohater Contra"></div>
     </div>
     <footer class="test-footer">MAPOWANIE SPRITE’ÓW BILLA · ${playerCount} GRACZ</footer>
@@ -46,31 +45,15 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   document.body.append(root);
 
   const world = root.querySelector(".test-world");
-  const platformLayer = root.querySelector(".test-platforms");
-  // Stage artwork is authored at 3400x240 and uses native game-world pixels.
-  // Do not scale its height to the full 4:3 viewport.
-  const stageScale = 1;
-  const stageWidth = 3400;
+  // Scale the 3400x240 level strip to the full viewport height, as in the
+  // original Contra camera: the visible screen is a window onto a long stage.
+  const stageScale = world.clientHeight / 240;
+  let stageWidth = 3400 * stageScale;
   let cameraX = 0;
   const stageBackground = root.querySelector(".test-stage-background");
   stageBackground.style.width = `${stageWidth}px`;
-  stageBackground.style.height = "240px";
-  const platformDefs = [
-    { id:"mid-left", x:0.13, width:0.29, height:35 },
-    { id:"mid-right", x:0.55, width:0.30, height:35 },
-    { id:"high-left", x:0.08, width:0.16, height:63 },
-    { id:"high-mid", x:0.36, width:0.17, height:63 },
-    { id:"high-right", x:0.70, width:0.21, height:63 }
-  ];
-  const platforms = platformDefs.map(p => {
-    const el = document.createElement("div");
-    el.className = "test-platform";
-    el.style.left = (p.x * stageWidth) + "px";
-    el.style.width = (p.width * stageWidth) + "px";
-    el.style.bottom = p.height + "px";
-    platformLayer.append(el);
-    return { ...p, el };
-  });
+  stageBackground.style.height = `${world.clientHeight}px`;
+  const platforms = []; // The authored panorama supplies the terrain; no test platforms.
   const player = root.querySelector(".test-player");
   const img = player.querySelector("img");
   const spriteCache = new Map();
@@ -271,9 +254,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
 
     cameraX = Math.max(0, Math.min(stageWidth - world.clientWidth, x - world.clientWidth * 0.38));
     player.style.left = `${x - cameraX}px`;
-    player.style.bottom = `${y}px`;
+    player.style.bottom = `${world.clientHeight * 0.30 + y}px`;
     stageBackground.style.left = `${-cameraX}px`;
-    platformLayer.style.transform = `translateX(${-cameraX}px)`;
     updateShots(dt);
     updateSprite(dt, firing, aim);
     requestAnimationFrame(tick);
@@ -303,9 +285,11 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   }
   function keyup(event) { keys.delete(event.key.toLowerCase()); }
   function resize() {
-    const nextWidth = 3400;
-    x = Math.max(0, Math.min(x, nextWidth - 54));
-    stageBackground.style.width = `${nextWidth}px`;
+    const nextScale = world.clientHeight / 240;
+    stageWidth = 3400 * nextScale;
+    x = Math.max(0, Math.min(x, stageWidth - 54));
+    stageBackground.style.width = `${stageWidth}px`;
+    stageBackground.style.height = `${world.clientHeight}px`;
   }
   function cleanup() {
     running = false;
