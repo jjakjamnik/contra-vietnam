@@ -6,9 +6,12 @@ const SPRITES = {
     "assets/sprites/raw/contra/sprite_04.png",
     "assets/sprites/raw/contra/sprite_05.png"
   ],
-  jump: ["assets/sprites/raw/contra/sprite_08.png", "assets/sprites/raw/contra/sprite_09.png"],
+  jump: ["assets/sprites/raw/contra/sprite_06.png"],
   fireSide: "assets/sprites/raw/contra/sprite_0d.png",
   fireUp: "assets/sprites/raw/contra/sprite_06.png",
+  fireDiagonal: "assets/sprites/raw/contra/sprite_08.png",
+  fireDown: "assets/sprites/raw/contra/sprite_0f.png",
+  fireJump: "assets/sprites/raw/contra/sprite_0e.png",
   prone: "assets/sprites/raw/contra/sprite_17.png"
 };
 
@@ -78,12 +81,15 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     if (crouching && onGround) {
       setSprite(SPRITES.prone);
     } else if (!onGround) {
-      // The jump frames already show Bill holding his weapon while airborne.
-      // Keep that pose during fire instead of switching to the standing firing sprite.
+      // Use the original jump+shoot pose while firing in mid-air.
       jumpClock += dt;
-      setSprite(SPRITES.jump[Math.floor(jumpClock / 0.12) % SPRITES.jump.length]);
+      setSprite(firing ? SPRITES.fireJump : SPRITES.jump[Math.floor(jumpClock / 0.12) % SPRITES.jump.length]);
     } else if (firing) {
-      setSprite(aim.pose === "up" ? SPRITES.fireUp : SPRITES.fireSide);
+      // Keep the correct aiming pose for the entire time the direction is held.
+      if (aim.pose === "up") setSprite(SPRITES.fireUp);
+      else if (aim.pose === "diagonal" && aim.y < 0) setSprite(SPRITES.fireDiagonal);
+      else if (aim.pose === "down" || (aim.pose === "diagonal" && aim.y > 0)) setSprite(SPRITES.fireDown);
+      else setSprite(SPRITES.fireSide);
     } else if (moveDirection !== 0) {
       walkClock += dt;
       const idx = Math.floor(walkClock / 0.11) % SPRITES.walk.length;
