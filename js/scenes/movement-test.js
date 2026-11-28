@@ -132,19 +132,17 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       animateFrames(SPRITES.jump[facing < 0 ? "left" : "right"], dt, 0.11);
     } else if (crouching) {
       setSpriteNumber(SPRITES.crouch[facing < 0 ? "left" : "right"]);
+    } else if (aim.pose === "up") {
+      // Aiming upward is a stable pose. Firing is handled independently by spawnShot().
+      setSpriteNumber(SPRITES.stand[facing < 0 ? "upLeft" : "upRight"][0]);
+      walkClock = 0;
+    } else if (aim.pose === "downDiagonal") {
+      // The lower-diagonal walking pose is used with or without firing.
+      animateFrames(SPRITES.fireDiagonal[aim.x < 0 ? "downLeft" : "downRight"], dt, 0.11);
     } else if (firing && moveDirection !== 0 && aim.pose === "side") {
       animateFrames(SPRITES.fireSideWalk[facing < 0 ? "left" : "right"], dt, 0.075);
     } else if (firing && aim.pose === "upDiagonal") {
       animateFrames(SPRITES.fireDiagonal[aim.x < 0 ? "upLeft" : "upRight"], dt, 0.11);
-    } else if (firing && aim.pose === "downDiagonal") {
-      animateFrames(SPRITES.fireDiagonal[aim.x < 0 ? "downLeft" : "downRight"], dt, 0.11);
-    } else if (aim.pose === "up" && !firing) {
-      // Looking upward without firing is one steady frame, not a looping animation.
-      setSpriteNumber(SPRITES.stand[facing < 0 ? "upLeft" : "upRight"][0]);
-      walkClock = 0;
-    } else if (aim.pose === "up" && firing) {
-      // The same upward pose set is used when firing straight up.
-      animateFrames(SPRITES.stand[facing < 0 ? "upLeft" : "upRight"], dt, 0.11);
     } else if (firing) {
       animateFrames(SPRITES.stand[facing < 0 ? "sideLeft" : "sideRight"], dt, 0.11);
     } else if (moveDirection !== 0) {
@@ -161,8 +159,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     player.classList.toggle("is-prone", false);
     player.classList.toggle("is-firing", firing && onGround);
     player.classList.toggle("is-air-firing", firing && !onGround);
-    player.classList.remove("is-aiming-up");
-    player.dataset.aim = firing ? aim.pose : "none";
+    player.classList.toggle("is-aiming-up", aim.pose === "up" && onGround && !crouching);
+    player.dataset.aim = aim.pose;
   }
 
   function spawnShot(aim) {
