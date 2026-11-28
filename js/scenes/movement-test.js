@@ -36,7 +36,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   root.innerHTML = `
     <header class="test-hud">
       <div>CONTRA VIETNAM <span>— TEST RUCHU I OGNIA · SPRITY BILLA</span></div>
-      <div class="test-hint">A / D lub ← / → RUCH TAKŻE PODCZAS STRZAŁU &nbsp; SPACE SKOK &nbsp; ↓ KUCANIE &nbsp; Z STRZAŁ &nbsp; ↑ CELUJ &nbsp; ESC MENU</div>
+      <div class="test-hint">A / D lub ← / → RUCH TAKŻE PODCZAS STRZAŁU &nbsp; SPACE SKOK &nbsp; ↓ KUCANIE &nbsp; Z STRZAŁ &nbsp; ↑ CELUJ &nbsp; F2 KOLIZJE &nbsp; ESC MENU</div>
     </header>
     <div class="test-world">
       <img class="test-stage-background" src="assets/stages/stage-0/Stage01-Desert-Background.jpg" alt="">
@@ -50,7 +50,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   const world = root.querySelector(".test-world");
   // Scale the 3400x240 level strip to the full viewport height, as in the
   // original Contra camera: the visible screen is a window onto a long stage.
-  const stageScale = (world.clientHeight / 240) * 0.6;
+  let stageScale = (world.clientHeight / 240) * 0.6;
   let stageWidth = 3400 * stageScale;
   let cameraX = 0;
   const stageBackground = root.querySelector(".test-stage-background");
@@ -312,7 +312,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       jumpClock = 0;
       onGround = false;
     }
-    if (key === "F2") { collisionDebug = !collisionDebug; drawCollisionMap(); }
+    if (key === "f2") { collisionDebug = !collisionDebug; drawCollisionMap(); }
     keys.add(key);
     if (key === "arrowleft") facing = -1;
     if (key === "arrowright") facing = 1;
@@ -320,6 +320,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   function keyup(event) { keys.delete(event.key.toLowerCase()); }
   function resize() {
     const nextScale = (world.clientHeight / 240) * 0.6;
+    stageScale = nextScale;
     stageWidth = 3400 * nextScale;
     x = Math.max(0, Math.min(x, stageWidth - 54));
     stageBackground.style.width = `${stageWidth}px`;
