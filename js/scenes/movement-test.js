@@ -18,7 +18,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   root.innerHTML = `
     <header class="test-hud">
       <div>CONTRA VIETNAM <span>— TEST RUCHU I OGNIA</span></div>
-      <div class="test-hint">A / D lub ← / → RUCH &nbsp; SPACE SKOK &nbsp; ↓ KUCANIE &nbsp; Z / J STRZAŁ &nbsp; ↑ CELUJ &nbsp; ESC MENU</div>
+      <div class="test-hint">A / D lub ← / → RUCH &nbsp; SPACE SKOK &nbsp; ↓ KUCANIE &nbsp; Z STRZAŁ &nbsp; ↑ CELUJ &nbsp; ESC MENU</div>
     </header>
     <div class="test-world">
       <div class="test-sky"></div>
@@ -78,6 +78,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     if (crouching && onGround) {
       setSprite(SPRITES.prone);
     } else if (!onGround) {
+      // The jump frames already show Bill holding his weapon while airborne.
+      // Keep that pose during fire instead of switching to the standing firing sprite.
       jumpClock += dt;
       setSprite(SPRITES.jump[Math.floor(jumpClock / 0.12) % SPRITES.jump.length]);
     } else if (firing) {
@@ -95,6 +97,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     player.classList.toggle("is-jumping", !onGround);
     player.classList.toggle("is-prone", crouching && onGround);
     player.classList.toggle("is-firing", firing && onGround && !crouching);
+    player.classList.toggle("is-air-firing", firing && !onGround);
     player.classList.toggle("is-aiming-up", firing && aim.pose === "up" && onGround && !crouching);
     player.dataset.aim = firing ? aim.pose : "none";
   }
@@ -103,7 +106,9 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     const shot = document.createElement("i");
     shot.className = "test-shot";
     const muzzleX = x + (aim.x < -0.1 ? 8 : aim.x > 0.1 ? 44 : 27);
-    const muzzleY = world.clientHeight * 0.78 - y - (aim.y < -0.1 ? 55 : aim.y > 0.1 ? 23 : 43);
+    // CSS moves Bill upward with a negative translateY, so the muzzle must
+    // use the same signed world offset. This keeps shots attached to him in a jump.
+    const muzzleY = world.clientHeight * 0.78 + y - (aim.y < -0.1 ? 55 : aim.y > 0.1 ? 23 : 43);
     const angle = Math.atan2(aim.y, aim.x) * 180 / Math.PI;
     shot.style.left = `${muzzleX}px`;
     shot.style.top = `${muzzleY}px`;
