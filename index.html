@@ -18,10 +18,25 @@
     </section>
     <section class="menu" aria-label="Menu główne">
       <h1>WYBÓR GRACZY</h1>
-      <div class="choices" role="group" aria-label="Liczba graczy">
-        <button class="choice selected" type="button" data-players="1" aria-pressed="true"><span class="cursor" aria-hidden="true">▶</span> 1 GRACZ</button>
-        <button class="choice" type="button" data-players="2" aria-pressed="false"><span class="cursor" aria-hidden="true">▶</span> 2 GRACZY</button>
+      <div class="choices" role="group" aria-label="Menu główne">
+        <button class="choice selected" type="button" data-action="player-1" aria-pressed="true"><span class="cursor" aria-hidden="true">▶</span> 1 GRACZ</button>
+        <button class="choice" type="button" data-action="player-2" aria-pressed="false"><span class="cursor" aria-hidden="true">▶</span> 2 GRACZY</button>
+        <button class="choice" type="button" data-action="controls" aria-pressed="false"><span class="cursor" aria-hidden="true">▶</span> STEROWANIE</button>
       </div>
+    </section>
+    <section class="controls-screen" hidden aria-label="Sterowanie">
+      <h2>STEROWANIE</h2>
+      <div class="control-list">
+        <p><span>RUCH</span><b>A / D lub ← / →</b></p>
+        <p><span>SKOK</span><b>SPACJA</b></p>
+        <p><span>KUCANIE</span><b>↓</b></p>
+        <p><span>CELUJ W GÓRĘ</span><b>↑</b></p>
+        <p><span>STRZAŁ</span><b>Z</b></p>
+        <p><span>DIAGONALNIE</span><b>↑ / ↓ + ← / →</b></p>
+        <p><span>LINIE KOLIZJI (TEST)</span><b>U</b></p>
+        <p><span>MENU</span><b>ESC</b></p>
+      </div>
+      <button class="choice controls-back" type="button"><span class="cursor" aria-hidden="true">▶</span> POWRÓT</button>
     </section>
     <footer class="credits">
       <span>© 2026</span>
