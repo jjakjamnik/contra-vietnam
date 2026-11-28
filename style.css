@@ -301,3 +301,22 @@ body {
 .test-platforms { z-index:2; }
 .test-platform { bottom:0; }
 .test-player { bottom:0; }
+
+
+/* Debug overlay for authored stage collision surfaces (toggle with F2). */
+.test-collision-layer {
+  position:absolute;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .08s linear;
+}
+.test-collision-layer.is-visible { opacity:1; }
+.test-collision-line {
+  position:absolute;
+  height:4px;
+  background:#39ff79;
+  border-top:1px solid #eaffef;
+  box-shadow:0 0 7px rgba(57,255,121,.9);
+}
