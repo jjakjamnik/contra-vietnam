@@ -42,7 +42,7 @@ jobs:
         run: |
           if [ -n "$(git status --porcelain assets/sprites/extracted/)" ]; then
             git config user.name "github-actions[bot]"
-            git config user.email "41898282+users.noreply.github.com"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add assets/sprites/extracted/
             git commit -m "Extract sprites from all uploaded Contra sheets"
             git push

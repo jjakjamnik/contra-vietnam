@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Extract separate sprites from all uploaded Contra GIF sheets."""
 from pathlib import Path
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 import json
 
 ROOT = Path(__file__).resolve().parents[1]
