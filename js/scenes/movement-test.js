@@ -48,15 +48,16 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   document.body.append(root);
 
   const world = root.querySelector(".test-world");
-  // Scale the 3400x240 level strip to the full viewport height, as in the
-  // original Contra camera: the visible screen is a window onto a long stage.
-  let stageScale = (world.clientHeight / 240) * 0.6;
-  let stageWidth = 3400 * stageScale;
+  // Scale from the actual 2928x208 panorama. The main grass line sits
+  // about 90 source pixels below the top edge.
+  let stageScale = (world.clientHeight * 0.6) / STAGE_0_COLLISION.imageHeight;
+  let stageWidth = STAGE_0_COLLISION.imageWidth * stageScale;
+  const groundBase = () => world.clientHeight * 0.34;
   let cameraX = 0;
   const stageBackground = root.querySelector(".test-stage-background");
   stageBackground.style.width = `${stageWidth}px`;
   stageBackground.style.height = `${world.clientHeight * 0.6}px`;
-  stageBackground.style.bottom = `${world.clientHeight * 0.2}px`;
+  stageBackground.style.bottom = "0px";
   const collisionLayer = root.querySelector(".test-collision-layer");
   const surfaces = STAGE_0_COLLISION.surfaces;
   let collisionDebug = false;
@@ -70,7 +71,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       line.dataset.surface = surface.id;
       line.style.left = `${surface.start * stageScale}px`;
       line.style.width = `${(surface.end - surface.start) * stageScale}px`;
-      line.style.bottom = `${world.clientHeight * 0.30 + surface.height * stageScale}px`;
+      line.style.bottom = `${groundBase() + surface.height * stageScale}px`;
       collisionLayer.append(line);
     }
   }
@@ -192,7 +193,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     const muzzleX = x + (aim.x < -0.1 ? 8 : aim.x > 0.1 ? 44 : 27);
     // CSS moves Bill upward with a negative translateY, so the muzzle must
     // use the same signed world offset. This keeps shots attached to him in a jump.
-    const muzzleY = world.clientHeight - (world.clientHeight * 0.30 + y) - (aim.y < -0.1 ? 55 : aim.y > 0.1 ? 23 : 43);
+    const muzzleY = world.clientHeight - (groundBase() + y) - (aim.y < -0.1 ? 55 : aim.y > 0.1 ? 23 : 43);
     const angle = Math.atan2(aim.y, aim.x) * 180 / Math.PI;
     shot.style.left = `${muzzleX - cameraX}px`;
     shot.style.top = `${muzzleY}px`;
@@ -295,7 +296,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
 
     cameraX = Math.max(0, Math.min(stageWidth - world.clientWidth, x - world.clientWidth * 0.38));
     player.style.left = `${x - cameraX}px`;
-    player.style.bottom = `${world.clientHeight * 0.30 + y}px`;
+    player.style.bottom = `${groundBase() + y}px`;
     stageBackground.style.left = `${-cameraX}px`;
     updateShots(dt);
     updateSprite(dt, firing, aim);
@@ -319,9 +320,9 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   }
   function keyup(event) { keys.delete(event.key.toLowerCase()); }
   function resize() {
-    const nextScale = (world.clientHeight / 240) * 0.6;
+    const nextScale = (world.clientHeight * 0.6) / STAGE_0_COLLISION.imageHeight;
     stageScale = nextScale;
-    stageWidth = 3400 * nextScale;
+    stageWidth = STAGE_0_COLLISION.imageWidth * nextScale;
     x = Math.max(0, Math.min(x, stageWidth - 54));
     stageBackground.style.width = `${stageWidth}px`;
     stageBackground.style.height = `${world.clientHeight * 0.6}px`;
