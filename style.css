@@ -207,17 +207,31 @@ body {
 }
 
 
-/* Contra-style test bullets */
+
+/* Contra-style test bullets: horizontal and diagonal projectiles */
 .test-shot {
   position:absolute;
   z-index:4;
   display:block;
   width:13px;
   height:4px;
-  margin-top:-2px;
+  margin:0;
   background:#fff4b0;
   border:1px solid #f4c84b;
   box-shadow:0 0 5px 1px rgba(255,218,91,.65);
   image-rendering:pixelated;
   pointer-events:none;
+  transform-origin:center;
+}
+.test-player.is-firing img {
+  transform:translateX(-50%) scale(1.05);
+}
+.test-player.is-firing.face-left img {
+  transform:translateX(-50%) scaleX(-1) scale(1.05);
+}
+.test-player.is-aiming-up img {
+  transform:translateX(-50%) scale(.95);
+}
+.test-player.is-aiming-up.face-left img {
+  transform:translateX(-50%) scaleX(-1) scale(.95);
 }
