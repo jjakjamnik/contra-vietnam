@@ -38,7 +38,9 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     </header>
     <div class="test-world">
       <div class="test-sky"></div>
+      <div class="test-mountains"></div>
       <div class="test-ground"></div>
+      <div class="test-platforms"></div>
       <div class="test-player"><img alt="Bohater Contra"></div>
     </div>
     <footer class="test-footer">MAPOWANIE SPRITE’ÓW BILLA · ${playerCount} GRACZ</footer>
@@ -46,6 +48,23 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   document.body.append(root);
 
   const world = root.querySelector(".test-world");
+  const platformLayer = root.querySelector(".test-platforms");
+  const platformDefs = [
+    { id:"mid-left", x:0.13, width:0.29, height:105 },
+    { id:"mid-right", x:0.55, width:0.30, height:105 },
+    { id:"high-left", x:0.08, width:0.16, height:190 },
+    { id:"high-mid", x:0.36, width:0.17, height:190 },
+    { id:"high-right", x:0.70, width:0.21, height:190 }
+  ];
+  const platforms = platformDefs.map(p => {
+    const el = document.createElement("div");
+    el.className = "test-platform";
+    el.style.left = (p.x * 100) + "%";
+    el.style.width = (p.width * 100) + "%";
+    el.style.bottom = "calc(22% + " + p.height + "px)";
+    platformLayer.append(el);
+    return { ...p, el };
+  });
   const player = root.querySelector(".test-player");
   const img = player.querySelector("img");
   const spriteCache = new Map();
@@ -56,8 +75,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     if (cached.decode) cached.decode().catch(() => {});
   }
   let x = Math.max(30, world.clientWidth * 0.18);
-  let y = 0;
-  let vy = 0;
+  let y = 0; // height above the bottom floor
+  let vy = 0; // positive means upward
   let facing = 1;
   let onGround = true;
   let crouching = false;
@@ -68,6 +87,9 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   let jumpClock = 0;
   let fireClock = 0;
   let running = true;
+  let lastDownTap = -Infinity;
+  let ignoredPlatform = null;
+  let ignorePlatformUntil = 0;
   const keys = new Set();
   const shots = [];
   const gravity = 1450;
@@ -147,7 +169,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     const muzzleX = x + (aim.x < -0.1 ? 8 : aim.x > 0.1 ? 44 : 27);
     // CSS moves Bill upward with a negative translateY, so the muzzle must
     // use the same signed world offset. This keeps shots attached to him in a jump.
-    const muzzleY = world.clientHeight * 0.78 + y - (aim.y < -0.1 ? 55 : aim.y > 0.1 ? 23 : 43);
+    const muzzleY = world.clientHeight * 0.78 - y - (aim.y < -0.1 ? 55 : aim.y > 0.1 ? 23 : 43);
     const angle = Math.atan2(aim.y, aim.x) * 180 / Math.PI;
     shot.style.left = `${muzzleX}px`;
     shot.style.top = `${muzzleY}px`;
@@ -187,7 +209,10 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     const left = keys.has("a") || keys.has("arrowleft");
     const right = keys.has("d") || keys.has("arrowright");
     // Down+Z aims down; Down alone crouches.
-    crouching = onGround && !firing && (keys.has("arrowdown") || keys.has("s"));
+    const down = keys.has("arrowdown") || keys.has("s");
+    const horizontalAim = keys.has("arrowleft") || keys.has("arrowright") || keys.has("a") || keys.has("d");
+    // Down alone crouches; Down+Left/Right selects a diagonal aim.
+    crouching = onGround && !firing && down && !horizontalAim;
     moveDirection = crouching ? 0 : (right ? 1 : left ? -1 : 0);
     if (moveDirection !== previousMoveDirection) {
       walkClock = 0;
@@ -198,9 +223,24 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     x = Math.max(0, Math.min(world.clientWidth - 54, x));
 
     if (!onGround) {
-      vy += gravity * dt;
+      const previousY = y;
+      vy -= gravity * dt;
       y += vy * dt;
-      if (y >= 0) { y = 0; vy = 0; onGround = true; }
+      let landed = false;
+      if (vy <= 0) {
+        const feetLeft = x + 7;
+        const feetRight = x + 47;
+        const now = performance.now();
+        for (const p of platforms) {
+          if (p.id === ignoredPlatform && now < ignorePlatformUntil) continue;
+          const overlaps = feetRight > p.x * world.clientWidth && feetLeft < (p.x + p.width) * world.clientWidth;
+          if (overlaps && previousY >= p.height && y <= p.height) {
+            y = p.height; vy = 0; onGround = true; landed = true; ignoredPlatform = null; break;
+          }
+        }
+      }
+      if (!landed && y <= 0) { y = 0; vy = 0; onGround = true; }
+      if (ignoredPlatform && performance.now() >= ignorePlatformUntil) ignoredPlatform = null;
     }
 
     if (firing) {
@@ -213,7 +253,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       fireClock = 0;
     }
 
-    player.style.transform = `translate(${x}px, ${y}px)`;
+    player.style.left = `${x}px`;
+    player.style.bottom = `calc(22% + ${y}px)`;
     updateShots(dt);
     updateSprite(dt, firing, aim);
     requestAnimationFrame(tick);
@@ -225,9 +266,17 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     if (key === "escape") { cleanup(); onExit?.(); return; }
     // Jump is deliberately on Space only; Up/W are reserved for aiming while shooting.
     if (key === " " && onGround && !crouching) {
-      vy = jumpVelocity;
+      vy = -jumpVelocity;
       jumpClock = 0;
       onGround = false;
+    }
+    if (key === "arrowdown" && !event.repeat) {
+      const now = performance.now();
+      if (now - lastDownTap <= 280 && onGround && y > 0) {
+        const current = platforms.find(p => Math.abs(p.height - y) < 2);
+        if (current) { ignoredPlatform = current.id; ignorePlatformUntil = now + 420; onGround = false; vy = -110; }
+      }
+      lastDownTap = now;
     }
     keys.add(key);
     if (key === "arrowleft") facing = -1;
