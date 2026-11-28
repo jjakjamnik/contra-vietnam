@@ -11,6 +11,7 @@ const SPRITES = {
     downLeft: [15, 16, 19], downRight: [17, 18, 20]
   },
   run: { left: [25, 26, 29], right: [27, 28, 30] },
+  crouch: { left: 35, right: 36 },
   jump: {
     left: [31, 32, 37, 38, 40],
     right: [33, 34, 39]
@@ -43,6 +44,13 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   const world = root.querySelector(".test-world");
   const player = root.querySelector(".test-player");
   const img = player.querySelector("img");
+  const spriteCache = new Map();
+  for (let n = 1; n <= 61; n++) {
+    const cached = new Image();
+    cached.src = SPRITE(n);
+    spriteCache.set(n, cached);
+    if (cached.decode) cached.decode().catch(() => {});
+  }
   let x = Math.max(30, world.clientWidth * 0.18);
   let y = 0;
   let vy = 0;
@@ -65,7 +73,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   const fireInterval = 0.14;
 
   function setSpriteNumber(n) {
-    const src = SPRITE(n);
+    const src = spriteCache.get(n)?.src || SPRITE(n);
     if (img.getAttribute("src") !== src) img.src = src;
   }
 
@@ -97,16 +105,17 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     if (!onGround) {
       animateFrames(SPRITES.jump[facing < 0 ? "left" : "right"], dt, 0.11);
     } else if (crouching) {
-      // No crouch pose was identified in Sheet1; use the corresponding ready pose for now.
-      setSpriteNumber(SPRITES.stand[facing < 0 ? "sideLeft" : "sideRight"][0]);
+      setSpriteNumber(SPRITES.crouch[facing < 0 ? "left" : "right"]);
+    } else if (firing && moveDirection !== 0 && aim.pose === "side") {
+      animateFrames(SPRITES.run[facing < 0 ? "left" : "right"], dt, 0.075);
     } else if (firing && aim.pose === "upDiagonal") {
       animateFrames(SPRITES.fireDiagonal[aim.x < 0 ? "upLeft" : "upRight"], dt, 0.11);
     } else if (firing && aim.pose === "downDiagonal") {
       animateFrames(SPRITES.fireDiagonal[aim.x < 0 ? "downLeft" : "downRight"], dt, 0.11);
     } else if (firing && aim.pose === "up") {
-      animateFrames(SPRITES.stand[facing < 0 ? "upLeft" : "upRight"], dt, 0.18);
+      animateFrames(SPRITES.stand[facing < 0 ? "upLeft" : "upRight"], dt, 0.11);
     } else if (firing) {
-      animateFrames(SPRITES.stand[facing < 0 ? "sideLeft" : "sideRight"], dt, 0.18);
+      animateFrames(SPRITES.stand[facing < 0 ? "sideLeft" : "sideRight"], dt, 0.11);
     } else if (moveDirection !== 0) {
       animateFrames(SPRITES.run[facing < 0 ? "left" : "right"], dt, 0.085);
     } else {
