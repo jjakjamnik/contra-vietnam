@@ -179,7 +179,7 @@ body {
 /* All extracted character poses render at one consistent size. */
 .test-player img {
   position:absolute; left:50%; bottom:0;
-  width:auto; height:68px; max-width:90px;
+  width:auto; height:68px; max-width:none;
   object-fit:contain;
   transform:translateX(-50%);
   transform-origin:bottom center;
