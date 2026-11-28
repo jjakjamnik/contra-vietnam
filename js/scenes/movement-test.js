@@ -47,18 +47,20 @@ export function startMovementTest({ playerCount = 1, onExit }) {
 
   const world = root.querySelector(".test-world");
   const platformLayer = root.querySelector(".test-platforms");
-  const stageScale = world.clientHeight / 240;
-  const stageWidth = 3400 * stageScale;
+  // Stage artwork is authored at 3400x240 and uses native game-world pixels.
+  // Do not scale its height to the full 4:3 viewport.
+  const stageScale = 1;
+  const stageWidth = 3400;
   let cameraX = 0;
   const stageBackground = root.querySelector(".test-stage-background");
   stageBackground.style.width = `${stageWidth}px`;
-  stageBackground.style.height = "100%";
+  stageBackground.style.height = "240px";
   const platformDefs = [
-    { id:"mid-left", x:0.13, width:0.29, height:105 },
-    { id:"mid-right", x:0.55, width:0.30, height:105 },
-    { id:"high-left", x:0.08, width:0.16, height:190 },
-    { id:"high-mid", x:0.36, width:0.17, height:190 },
-    { id:"high-right", x:0.70, width:0.21, height:190 }
+    { id:"mid-left", x:0.13, width:0.29, height:35 },
+    { id:"mid-right", x:0.55, width:0.30, height:35 },
+    { id:"high-left", x:0.08, width:0.16, height:63 },
+    { id:"high-mid", x:0.36, width:0.17, height:63 },
+    { id:"high-right", x:0.70, width:0.21, height:63 }
   ];
   const platforms = platformDefs.map(p => {
     const el = document.createElement("div");
@@ -301,8 +303,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   }
   function keyup(event) { keys.delete(event.key.toLowerCase()); }
   function resize() {
-    const nextScale = world.clientHeight / 240;
-    const nextWidth = 3400 * nextScale;
+    const nextWidth = 3400;
     x = Math.max(0, Math.min(x, nextWidth - 54));
     stageBackground.style.width = `${nextWidth}px`;
   }
