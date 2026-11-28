@@ -36,7 +36,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   root.innerHTML = `
     <header class="test-hud">
       <div>CONTRA VIETNAM <span>— TEST RUCHU I OGNIA · SPRITY BILLA</span></div>
-      <div class="test-hint">A / D lub ← / → RUCH TAKŻE PODCZAS STRZAŁU &nbsp; SPACE SKOK &nbsp; ↓ KUCANIE &nbsp; Z STRZAŁ &nbsp; ↑ CELUJ &nbsp; F2 KOLIZJE &nbsp; ESC MENU</div>
+      <div class="test-hint">A / D lub ← / → RUCH TAKŻE PODCZAS STRZAŁU &nbsp; SPACE SKOK &nbsp; ↓ KUCANIE &nbsp; Z STRZAŁ &nbsp; ↑ CELUJ &nbsp; U KOLIZJE &nbsp; ESC MENU</div>
     </header>
     <div class="test-world">
       <img class="test-stage-background" src="assets/stages/stage-0/Stage01-Desert-Background.jpg" alt="">
@@ -312,7 +312,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       jumpClock = 0;
       onGround = false;
     }
-    if (key === "f2") { collisionDebug = !collisionDebug; drawCollisionMap(); }
+    if (key === "u") { collisionDebug = !collisionDebug; drawCollisionMap(); }
     keys.add(key);
     if (key === "arrowleft") facing = -1;
     if (key === "arrowright") facing = 1;
