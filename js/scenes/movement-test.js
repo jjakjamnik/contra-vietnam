@@ -47,12 +47,13 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   const world = root.querySelector(".test-world");
   // Scale the 3400x240 level strip to the full viewport height, as in the
   // original Contra camera: the visible screen is a window onto a long stage.
-  const stageScale = world.clientHeight / 240;
+  const stageScale = (world.clientHeight / 240) * 0.6;
   let stageWidth = 3400 * stageScale;
   let cameraX = 0;
   const stageBackground = root.querySelector(".test-stage-background");
   stageBackground.style.width = `${stageWidth}px`;
-  stageBackground.style.height = `${world.clientHeight}px`;
+  stageBackground.style.height = `${world.clientHeight * 0.6}px`;
+  stageBackground.style.bottom = `${world.clientHeight * 0.2}px`;
   const platforms = []; // The authored panorama supplies the terrain; no test platforms.
   const player = root.querySelector(".test-player");
   const img = player.querySelector("img");
@@ -285,11 +286,12 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   }
   function keyup(event) { keys.delete(event.key.toLowerCase()); }
   function resize() {
-    const nextScale = world.clientHeight / 240;
+    const nextScale = (world.clientHeight / 240) * 0.6;
     stageWidth = 3400 * nextScale;
     x = Math.max(0, Math.min(x, stageWidth - 54));
     stageBackground.style.width = `${stageWidth}px`;
-    stageBackground.style.height = `${world.clientHeight}px`;
+    stageBackground.style.height = `${world.clientHeight * 0.6}px`;
+    stageBackground.style.bottom = `${world.clientHeight * 0.2}px`;
   }
   function cleanup() {
     running = false;
