@@ -280,3 +280,24 @@ body {
   clip-path:polygon(0 100%,0 35%,10% 35%,10% 0,23% 0,23% 55%,38% 55%,38% 15%,52% 15%,52% 65%,69% 65%,69% 5%,83% 5%,83% 45%,100% 45%,100% 100%);
 }
 .test-player { z-index:3; }
+
+
+/* Stage 0: the authored 3400x240 panorama is kept at its native aspect ratio.
+   Its CSS height follows the playfield, and the camera scrolls across it. */
+.test-world { background:#b98a52; }
+.test-stage-background {
+  position:absolute;
+  z-index:0;
+  left:0;
+  bottom:0;
+  display:block;
+  max-width:none;
+  object-fit:fill;
+  image-rendering:auto;
+  pointer-events:none;
+  user-select:none;
+}
+.test-sky, .test-mountains, .test-ground { display:none !important; }
+.test-platforms { z-index:2; }
+.test-platform { bottom:0; }
+.test-player { bottom:0; }
