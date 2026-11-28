@@ -215,3 +215,60 @@ body {
   pointer-events:none;
   transform-origin:center;
 }
+
+
+/* Pixel-art Vietnam battlefield test arena */
+.movement-test { background:#b98a52; border-color:#80613d; }
+.test-sky {
+  inset:0 0 22%;
+  background:
+    linear-gradient(180deg,rgba(239,190,117,.15),rgba(115,79,49,.15)),
+    linear-gradient(#d7a96d 0%,#d49a5b 48%,#a96e43 100%);
+}
+.test-sky:after {
+  inset:0;
+  opacity:.22;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 47px,rgba(100,65,39,.2) 48px 51px,transparent 52px 93px),
+    repeating-linear-gradient(0deg,transparent 0 31px,rgba(255,215,145,.13) 32px 34px);
+}
+.test-mountains {
+  position:absolute; z-index:1; left:0; right:0; bottom:22%; height:56%;
+  background:
+    linear-gradient(135deg,transparent 0 32%,#8d6848 32.2% 55%,transparent 55.2%) 0 100%/43% 72% no-repeat,
+    linear-gradient(45deg,transparent 0 36%,#9b7049 36.2% 62%,transparent 62.2%) 24% 100%/48% 88% no-repeat,
+    linear-gradient(135deg,transparent 0 35%,#77583e 35.2% 62%,transparent 62.2%) 60% 100%/48% 80% no-repeat,
+    linear-gradient(45deg,transparent 0 34%,#a77b4e 34.2% 60%,transparent 60.2%) 88% 100%/38% 65% no-repeat;
+  image-rendering:pixelated;
+  pointer-events:none;
+}
+.test-mountains:after {
+  content:""; position:absolute; inset:38% 0 0;
+  background:
+    linear-gradient(90deg,transparent 0 7%,#65533a 7% 9%,transparent 9% 17%,#72583b 17% 19%,transparent 19% 34%,#594b35 34% 37%,transparent 37% 53%,#665039 53% 56%,transparent 56% 74%,#514632 74% 77%,transparent 77%),
+    repeating-linear-gradient(0deg,transparent 0 18px,rgba(71,73,43,.32) 19px 24px);
+  clip-path:polygon(0 28%,12% 18%,23% 35%,34% 10%,46% 32%,57% 16%,70% 35%,82% 12%,100% 30%,100% 100%,0 100%);
+}
+.test-ground {
+  height:22%; border-top:5px solid #6f6b3b;
+  background:
+    repeating-linear-gradient(0deg,transparent 0 12px,rgba(31,35,22,.35) 13px 17px),
+    repeating-linear-gradient(90deg,#6e5935 0 18px,#80623a 19px 35px,#55472d 36px 49px);
+}
+.test-platforms { position:absolute; inset:0; z-index:2; pointer-events:none; }
+.test-platform {
+  position:absolute; height:13px;
+  background:
+    repeating-linear-gradient(90deg,#66502f 0 13px,#80633a 14px 25px),
+    #755a34;
+  border-top:4px solid #a68a4d;
+  border-bottom:4px solid #443a29;
+  box-shadow:0 5px 0 rgba(43,37,25,.45);
+  image-rendering:pixelated;
+}
+.test-platform:before {
+  content:""; position:absolute; left:8%; right:8%; top:-12px; height:9px;
+  background:repeating-linear-gradient(90deg,#59603a 0 8px,#747044 9px 16px);
+  clip-path:polygon(0 100%,0 35%,10% 35%,10% 0,23% 0,23% 55%,38% 55%,38% 15%,52% 15%,52% 65%,69% 65%,69% 5%,83% 5%,83% 45%,100% 45%,100% 100%);
+}
+.test-player { z-index:3; }
