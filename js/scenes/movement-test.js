@@ -52,6 +52,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   let moveDirection = 0;
   let last = 0;
   let walkClock = 0;
+  let previousMoveDirection = 0;
   let jumpClock = 0;
   let fireClock = 0;
   let running = true;
@@ -85,7 +86,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     if (down && left) return { x: -Math.SQRT1_2, y: Math.SQRT1_2, pose: "downDiagonal" };
     if (down && right) return { x: Math.SQRT1_2, y: Math.SQRT1_2, pose: "downDiagonal" };
     if (up) return { x: 0, y: -1, pose: "up" };
-    if (down) return { x: 0, y: 1, pose: "down" };
+    // Vertical-down firing is intentionally disabled; Down alone only crouches.
+    if (down) return { x: facing, y: 0, pose: "side" };
     if (left) return { x: -1, y: 0, pose: "side" };
     if (right) return { x: 1, y: 0, pose: "side" };
     return { x: facing, y: 0, pose: "side" };
@@ -106,7 +108,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     } else if (firing) {
       animateFrames(SPRITES.stand[facing < 0 ? "sideLeft" : "sideRight"], dt, 0.18);
     } else if (moveDirection !== 0) {
-      animateFrames(SPRITES.run[facing < 0 ? "left" : "right"], dt, 0.12);
+      animateFrames(SPRITES.run[facing < 0 ? "left" : "right"], dt, 0.085);
     } else {
       // The supplied sheet has no separately identified neutral idle frame.
       setSpriteNumber(SPRITES.stand[facing < 0 ? "sideLeft" : "sideRight"][0]);
@@ -173,6 +175,10 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     // Down+Z aims down; Down alone crouches.
     crouching = onGround && !firing && (keys.has("arrowdown") || keys.has("s"));
     moveDirection = crouching ? 0 : (right ? 1 : left ? -1 : 0);
+    if (moveDirection !== previousMoveDirection) {
+      walkClock = 0;
+      previousMoveDirection = moveDirection;
+    }
     if (moveDirection) facing = moveDirection;
     if (moveDirection) x += moveDirection * speed * dt;
     x = Math.max(0, Math.min(world.clientWidth - 54, x));
