@@ -11,6 +11,10 @@ const SPRITES = {
     downLeft: [15, 16, 19], downRight: [17, 18, 20]
   },
   run: { left: [25, 26, 29], right: [27, 28, 30] },
+  fireSideWalk: {
+    left: [5, 26, 29, 7, 25],
+    right: [6, 27, 28, 30, 8]
+  },
   crouch: { left: 35, right: 36 },
   jump: {
     left: [31, 32, 37, 38, 40],
@@ -107,7 +111,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     } else if (crouching) {
       setSpriteNumber(SPRITES.crouch[facing < 0 ? "left" : "right"]);
     } else if (firing && moveDirection !== 0 && aim.pose === "side") {
-      animateFrames(SPRITES.run[facing < 0 ? "left" : "right"], dt, 0.075);
+      animateFrames(SPRITES.fireSideWalk[facing < 0 ? "left" : "right"], dt, 0.10);
     } else if (firing && aim.pose === "upDiagonal") {
       animateFrames(SPRITES.fireDiagonal[aim.x < 0 ? "upLeft" : "upRight"], dt, 0.11);
     } else if (firing && aim.pose === "downDiagonal") {
