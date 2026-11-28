@@ -1,0 +1,13 @@
+{
+  "source": "assets/sprites/ContraSheet1.gif",
+  "canvas_width": 280,
+  "canvas_height": 288,
+  "frame_count": 1,
+  "durations_ms": [
+    250
+  ],
+  "files": [
+    "frame_001.png"
+  ],
+  "notes": "Original GIF preserved. Each displayed animation frame exported to RGBA PNG; magenta key removed. Frames intentionally not assigned gameplay meanings yet."
+}
