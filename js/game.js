@@ -1,7 +1,11 @@
 import { startMovementTest } from "./scenes/movement-test.js";
 
-const choices = [...document.querySelectorAll(".choice")];
+const choices = [...document.querySelectorAll(".choice[data-action]")];
+const titleScreen = document.querySelector(".title-screen");
+const controlsScreen = document.querySelector(".controls-screen");
+const backButton = document.querySelector(".controls-back");
 let selected = 0;
+let controlsOpen = false;
 
 function select(index) {
   selected = Math.max(0, Math.min(choices.length - 1, index));
@@ -12,10 +16,20 @@ function select(index) {
   });
 }
 
+function openControls() {
+  controlsOpen = true;
+  controlsScreen.hidden = false;
+  choices.forEach(button => button.blur());
+}
+function closeControls() {
+  controlsOpen = false;
+  controlsScreen.hidden = true;
+  select(2);
+}
 function startGame(playerCount) {
-  document.querySelector(".title-screen").hidden = true;
+  titleScreen.hidden = true;
   startMovementTest({ playerCount, onExit: () => {
-    document.querySelector(".title-screen").hidden = false;
+    titleScreen.hidden = false;
     select(0);
   }});
 }
@@ -23,22 +37,34 @@ function startGame(playerCount) {
 choices.forEach((button, index) => {
   button.addEventListener("click", () => {
     select(index);
-    startGame(index + 1);
+    const action = button.dataset.action;
+    if (action === "controls") openControls();
+    else startGame(action === "player-2" ? 2 : 1);
   });
 });
+backButton.addEventListener("click", closeControls);
 
 window.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
-  if (document.querySelector(".title-screen").hidden) return;
+  if (titleScreen.hidden) return;
+  if (controlsOpen) {
+    if (key === "escape" || key === "backspace") {
+      event.preventDefault();
+      closeControls();
+    }
+    return;
+  }
   if (key === "arrowup" || key === "w") {
     event.preventDefault();
-    select(0);
+    select(selected - 1);
   } else if (key === "arrowdown" || key === "s") {
     event.preventDefault();
-    select(1);
+    select(selected + 1);
   } else if (key === "enter" || key === "z" || key === " ") {
     event.preventDefault();
-    startGame(selected + 1);
+    const action = choices[selected].dataset.action;
+    if (action === "controls") openControls();
+    else startGame(action === "player-2" ? 2 : 1);
   }
 });
 
