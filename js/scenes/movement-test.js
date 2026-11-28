@@ -168,7 +168,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     const muzzleX = x + (aim.x < -0.1 ? 8 : aim.x > 0.1 ? 44 : 27);
     // CSS moves Bill upward with a negative translateY, so the muzzle must
     // use the same signed world offset. This keeps shots attached to him in a jump.
-    const muzzleY = world.clientHeight - y - (aim.y < -0.1 ? 55 : aim.y > 0.1 ? 23 : 43);
+    const muzzleY = world.clientHeight - (world.clientHeight * 0.30 + y) - (aim.y < -0.1 ? 55 : aim.y > 0.1 ? 23 : 43);
     const angle = Math.atan2(aim.y, aim.x) * 180 / Math.PI;
     shot.style.left = `${muzzleX - cameraX}px`;
     shot.style.top = `${muzzleY}px`;
