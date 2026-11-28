@@ -187,7 +187,10 @@ body {
 }
 /* Jump frames in the source sheet are short, wide poses; keep their visual
    width in line with standing Bill instead of scaling their short height to 68px. */
-.test-player.is-jumping img { height:32px; }
+.test-player.is-jumping img { height:48px; }
+/* The crouch sprites are wide and short in the source sheet; keep their width
+   close to Bill's normal standing width instead of scaling them to full height. */
+.test-player.is-crouching img { height:28px; }
 /* Up-aim frames use a slightly larger scale and remain on one stable frame. */
 .test-player.is-aiming-up img { height:78px; }
 .test-footer {
