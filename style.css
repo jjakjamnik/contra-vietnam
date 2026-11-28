@@ -197,3 +197,21 @@ body {
 
 
 
+
+
+/* Contra-style test bullets: horizontal and diagonal projectiles */
+.test-shot {
+  position:absolute;
+  z-index:4;
+  display:block;
+  width:12px;
+  height:12px;
+  margin:0;
+  object-fit:contain;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  image-rendering:pixelated;
+  pointer-events:none;
+  transform-origin:center;
+}
