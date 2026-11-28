@@ -383,3 +383,18 @@ body {
   .controls-screen { left:9%; top:48%; width:82%; }
   .control-list p { font-size:clamp(6px,1.5vw,9px); }
 }
+
+/* Actual Contra life icon from ContraSheet8 sprite 040. */
+.life-icons {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+}
+.life-icons img {
+  display:block;
+  width:18px;
+  height:30px;
+  object-fit:contain;
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+}
