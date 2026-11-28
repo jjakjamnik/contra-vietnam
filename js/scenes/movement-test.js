@@ -116,7 +116,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       animateFrames(SPRITES.fireDiagonal[aim.x < 0 ? "upLeft" : "upRight"], dt, 0.11);
     } else if (firing && aim.pose === "downDiagonal") {
       animateFrames(SPRITES.fireDiagonal[aim.x < 0 ? "downLeft" : "downRight"], dt, 0.11);
-    } else if (firing && aim.pose === "up") {
+    } else if (aim.pose === "up") {
+      // Up alone and firing straight up use the exact same standing pose.
       animateFrames(SPRITES.stand[facing < 0 ? "upLeft" : "upRight"], dt, 0.11);
     } else if (firing) {
       animateFrames(SPRITES.stand[facing < 0 ? "sideLeft" : "sideRight"], dt, 0.11);
@@ -134,7 +135,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     player.classList.toggle("is-prone", false);
     player.classList.toggle("is-firing", firing && onGround && !crouching);
     player.classList.toggle("is-air-firing", firing && !onGround);
-    player.classList.toggle("is-aiming-up", firing && aim.pose === "up" && onGround && !crouching);
+    player.classList.remove("is-aiming-up");
     player.dataset.aim = firing ? aim.pose : "none";
   }
 
