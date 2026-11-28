@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3424" height="245" viewBox="0 0 3424 245" shape-rendering="crispEdges">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#d9a66c"/><stop offset=".62" stop-color="#c88a50"/><stop offset="1" stop-color="#a96c3e"/></linearGradient>
+ <pattern id="dust" width="64" height="32" patternUnits="userSpaceOnUse"><path d="M4 8h8v2H4zm31 17h12v2H35zM54 5h4v2h-4z" fill="#f1c58b" opacity=".3"/></pattern>
+ <pattern id="rock" width="48" height="24" patternUnits="userSpaceOnUse"><path d="M0 5h16v5H0zm22 12h10v4H22zM39 2h9v4h-9z" fill="#6e4935"/><path d="M8 14h8v3H8zm26-8h8v3h-8z" fill="#d39a5d"/></pattern>
+ <pattern id="sand" width="32" height="16" patternUnits="userSpaceOnUse"><path d="M2 4h7v2H2zm18 8h10v2H20z" fill="#e1ae70" opacity=".6"/></pattern>
+</defs>
+<rect width="3424" height="245" fill="url(#sky)"/><rect width="3424" height="145" fill="url(#dust)"/>
+<!-- distant hazy ridges -->
+<path d="M0 125 90 98 160 110 260 76 350 105 455 69 545 98 650 62 760 104 850 82 960 111 1060 72 1170 103 1280 65 1390 101 1500 72 1600 110 1710 66 1820 99 1940 70 2050 111 2160 74 2260 105 2380 68 2490 101 2600 75 2710 111 2820 70 2940 102 3050 67 3160 103 3290 76 3424 112V170H0Z" fill="#986344"/>
+<path d="M0 143 130 117 230 137 360 105 500 137 650 111 790 145 930 108 1080 139 1210 112 1370 146 1520 110 1680 142 1840 112 1990 143 2150 108 2300 143 2450 112 2600 144 2750 108 2910 140 3060 110 3210 143 3424 116V183H0Z" fill="#ad744b"/>
+<!-- distant ruined outposts and antenna -->
+<g fill="#684c3a"><path d="M265 132v-27h13v27zm-8-27 14-14 14 14zM278 112h22v20h-22z"/><path d="M1035 129v-36h7v36m-16-36h39v5h-39zM1050 94l-9-13m9 13 10-13" fill="none" stroke="#684c3a" stroke-width="3"/><path d="M2180 139v-31h33v31h-6v-24h-20v24zM2175 108l21-16 22 16z"/><path d="M3030 132v-39h5v39m-11-39h27v4h-27m13-4V78" fill="none" stroke="#684c3a" stroke-width="3"/></g>
+<!-- scattered scrub, sparse desert vegetation -->
+<g fill="#6f603b"><path d="M80 177l8-21 5 15 9-19 2 25zM570 165l7-20 5 14 8-17 3 23zM1260 178l8-23 5 16 10-20 2 27zM1890 164l8-19 5 14 8-18 3 23zM2525 176l8-22 5 15 9-19 3 26zM3270 167l7-20 6 15 8-18 3 24z"/></g>
+<!-- long walkable main terrain, irregular but continuous -->
+<path d="M0 191 L110 191 110 184 220 184 220 190 350 190 350 180 470 180 470 188 610 188 610 176 740 176 740 185 870 185 870 192 1010 192 1010 181 1140 181 1140 188 1280 188 1280 177 1410 177 1410 185 1550 185 1550 193 1690 193 1690 182 1810 182 1810 188 1940 188 1940 175 2080 175 2080 185 2220 185 2220 192 2360 192 2360 181 2490 181 2490 188 2630 188 2630 176 2760 176 2760 185 2900 185 2900 192 3040 192 3040 180 3180 180 3180 188 3300 188 3300 181 3424 181V245H0Z" fill="#795039"/>
+<path d="M0 191 L110 191 110 184 220 184 220 190 350 190 350 180 470 180 470 188 610 188 610 176 740 176 740 185 870 185 870 192 1010 192 1010 181 1140 181 1140 188 1280 188 1280 177 1410 177 1410 185 1550 185 1550 193 1690 193 1690 182 1810 182 1810 188 1940 188 1940 175 2080 175 2080 185 2220 185 2220 192 2360 192 2360 181 2490 181 2490 188 2630 188 2630 176 2760 176 2760 185 2900 185 2900 192 3040 192 3040 180 3180 180 3180 188 3300 188 3300 181 3424 181V202H0Z" fill="#c18a55"/>
+<path d="M0 202H3424V245H0Z" fill="url(#rock)"/><path d="M0 205H3424V213H0Z" fill="#e0aa69"/><path d="M0 214H3424V245H0Z" fill="#684733" opacity=".55"/>
+<!-- raised walkable shelves, connected by broad stepped slopes -->
+<g>
+ <path d="M165 177v-20h170v20h-22v-8H187v8z" fill="#b87d4b"/><path d="M165 177h170v5H165z" fill="#e2b477"/>
+ <path d="M455 176v-25h180v25h-22v-9H477v9z" fill="#a96f43"/><path d="M455 176h180v5H455z" fill="#e2b477"/>
+ <path d="M820 185v-22h185v22h-22v-8H842v8z" fill="#a96f43"/><path d="M820 185h185v5H820z" fill="#e2b477"/>
+ <path d="M1160 181v-28h190v28h-24v-10h-142v10z" fill="#a96f43"/><path d="M1160 181h190v5h-190z" fill="#e2b477"/>
+ <path d="M1515 185v-21h180v21h-22v-8h-136v8z" fill="#a96f43"/><path d="M1515 185h180v5h-180z" fill="#e2b477"/>
+ <path d="M1870 175v-28h195v28h-24v-10h-147v10z" fill="#a96f43"/><path d="M1870 175h195v5h-195z" fill="#e2b477"/>
+ <path d="M2240 185v-22h185v22h-22v-8h-141v8z" fill="#a96f43"/><path d="M2240 185h185v5h-185z" fill="#e2b477"/>
+ <path d="M2600 176v-27h190v27h-24v-9h-142v9z" fill="#a96f43"/><path d="M2600 176h190v5h-190z" fill="#e2b477"/>
+ <path d="M2970 185v-22h190v22h-22v-8h-146v8z" fill="#a96f43"/><path d="M2970 185h190v5h-190z" fill="#e2b477"/>
+</g>
+<!-- rock faces, ledges and rubble details -->
+<g fill="#5f4433"><path d="M40 222h34v5H40zm95-13h26v5h-26zm280 18h42v5h-42zm190-13h30v5h-30zm260 18h48v5h-48zm190-17h38v5h-38zm245 16h32v5h-32zm235-19h44v5h-44zm245 19h35v5h-35zm220-17h43v5h-43zm245 17h35v5h-35zm220-17h40v5h-40zm250 17h35v5h-35zm230-18h40v5h-40z"/></g>
+<g fill="#e5b678"><path d="M95 194h28v3H95zm270-7h36v3h-36zm315-9h31v3h-31zm300 12h35v3h-35zm315-13h34v3h-34zm300 12h40v3h-40zm315-12h34v3h-34zm310 11h34v3h-34zm315-12h38v3h-38zm300 12h35v3h-35z"/></g>
+<!-- military wrecks, sandbags, concrete bunker silhouettes -->
+<g>
+ <path d="M700 176v-24h52v24h-7v-15h-38v15z" fill="#6d5038"/><path d="M692 152h67l-10-9h-46z" fill="#806044"/><rect x="719" y="158" width="15" height="8" fill="#332f2b"/>
+ <path d="M1435 177v-20h45v20z" fill="#746044"/><path d="M1442 157l8-10h18l8 10z" fill="#8b6a48"/><rect x="1450" y="162" width="16" height="8" fill="#302e29"/>
+ <path d="M2415 180v-22h60v22z" fill="#70513a"/><path d="M2424 158l10-11h22l10 11z" fill="#8d6948"/><rect x="2436" y="163" width="18" height="9" fill="#302e29"/>
+ <path d="M3190 180v-18h48v18z" fill="#71543b"/><path d="M3198 162l9-10h16l8 10z" fill="#8d6948"/><rect x="3208" y="166" width="15" height="8" fill="#302e29"/>
+</g>
+<!-- sandbags and broken posts -->
+<g fill="#d0a16a"><rect x="380" y="175" width="20" height="6"/><rect x="400" y="175" width="20" height="6"/><rect x="390" y="169" width="20" height="6"/><rect x="1740" y="177" width="22" height="6"/><rect x="1762" y="177" width="22" height="6"/><rect x="1751" y="171" width="22" height="6"/><rect x="2800" y="174" width="22" height="6"/><rect x="2822" y="174" width="22" height="6"/><rect x="2811" y="168" width="22" height="6"/></g>
+<g stroke="#594432" stroke-width="4" fill="none"><path d="M520 179v-39m-9 10 18 0m-9-10-10-9m10 9 10-9M2100 176v-42m-10 12h20m-10-12-10-10m10 10 10-10M2880 181v-35m-8 9h16"/></g>
+<!-- small scrub silhouettes on the ground -->
+<g fill="#6b5938"><path d="M930 183l7-13 5 9 7-12 5 16zM160 184l6-12 5 8 7-10 4 14zM1330 179l6-12 5 8 7-11 4 15zM2020 177l7-13 5 9 7-12 4 16zM2730 181l6-12 5 8 7-10 4 14zM3370 180l6-12 5 8 7-10 4 14z"/></g>
+</svg>
