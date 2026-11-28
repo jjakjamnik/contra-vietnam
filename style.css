@@ -176,8 +176,7 @@ body {
   width:54px; height:68px; transform-origin:bottom left;
   image-rendering:pixelated;
 }
-/* Every pose uses the same 68px character height. This prevents the
-   jump/prone source PNGs from appearing larger or smaller than the walk. */
+/* All extracted character poses render at one consistent size. */
 .test-player img {
   position:absolute; left:50%; bottom:0;
   width:auto; height:68px; max-width:90px;
@@ -186,16 +185,6 @@ body {
   transform-origin:bottom center;
   image-rendering:pixelated; image-rendering:crisp-edges;
 }
-.test-player.face-left img { transform:translateX(-50%) scaleX(-1); }
-/* Walking is 5% larger; jump is 30% smaller, prone is 10% smaller.
-   Keep facing direction in each scaled pose. */
-.test-player:not(.is-jumping):not(.is-prone):not(.is-crouching) img { transform:translateX(-50%) scale(1.05); }
-.test-player:not(.is-jumping):not(.is-prone):not(.is-crouching).face-left img { transform:translateX(-50%) scaleX(-1) scale(1.05); }
-.test-player.is-jumping:not(.face-left) img { transform:translateX(-50%) scale(.7); }
-.test-player.is-jumping.face-left img { transform:translateX(-50%) scaleX(-1) scale(.7); }
-.test-player.is-prone:not(.face-left) img { transform:translateX(-50%) scale(.9); }
-.test-player.is-prone.face-left img { transform:translateX(-50%) scaleX(-1) scale(.9); }
-.test-player.is-crouching { height:68px; }
 .test-footer {
   position:absolute; z-index:5; left:0; right:0; bottom:3%;
   text-align:center; color:#d5c66a;
@@ -208,37 +197,3 @@ body {
 
 
 
-/* Contra-style test bullets: horizontal and diagonal projectiles */
-.test-shot {
-  position:absolute;
-  z-index:4;
-  display:block;
-  width:12px;
-  height:12px;
-  margin:0;
-  object-fit:contain;
-  background:transparent;
-  border:0;
-  box-shadow:none;
-  image-rendering:pixelated;
-  pointer-events:none;
-  transform-origin:center;
-}
-.test-player.is-firing img {
-  transform:translateX(-50%) scale(1.05);
-}
-.test-player.is-firing.face-left img {
-  transform:translateX(-50%) scaleX(-1) scale(1.05);
-}
-.test-player.is-aiming-up img {
-  transform:translateX(-50%) scale(1.5);
-}
-.test-player.is-aiming-up.face-left img {
-  transform:translateX(-50%) scaleX(-1) scale(1.5);
-}
-
-/* Dedicated low crouch sprites 035/036. */
-.test-player.is-crouching img { height:38px; max-width:none; transform:translateX(-50%); }
-/* Higher specificity prevents the generic standing-size rule from shrinking the up-aim pose. */
-.test-player.is-aiming-up:not(.is-jumping):not(.is-prone):not(.is-crouching) img { transform:translateX(-50%) scale(1.5); }
-.test-player.is-aiming-up:not(.is-jumping):not(.is-prone):not(.is-crouching).face-left img { transform:translateX(-50%) scaleX(-1) scale(1.5); }
