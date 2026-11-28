@@ -137,9 +137,13 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       setSpriteNumber(SPRITES.stand[facing < 0 ? "upLeft" : "upRight"][0]);
       walkClock = 0;
     } else if (aim.pose === "upDiagonal") {
-      // Hold a stable upper-diagonal aiming pose even when Z is not pressed.
-      setSpriteNumber(SPRITES.fireDiagonal[aim.x < 0 ? "upLeft" : "upRight"][0]);
-      walkClock = 0;
+      // Animate the upper-diagonal cycle while moving; hold a stable pose when still.
+      if (moveDirection !== 0) {
+        animateFrames(SPRITES.fireDiagonal[aim.x < 0 ? "upLeft" : "upRight"], dt, 0.11);
+      } else {
+        setSpriteNumber(SPRITES.fireDiagonal[aim.x < 0 ? "upLeft" : "upRight"][0]);
+        walkClock = 0;
+      }
     } else if (aim.pose === "downDiagonal") {
       // The lower-diagonal walking pose is used with or without firing.
       animateFrames(SPRITES.fireDiagonal[aim.x < 0 ? "downLeft" : "downRight"], dt, 0.11);
