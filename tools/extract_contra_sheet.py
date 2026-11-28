@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Extract every displayed frame from ContraSheet1.gif as transparent PNGs.
+"""Split ContraSheet1.gif into individual transparent sprite PNGs.
 
-The original GIF is kept untouched. Frames retain the source canvas size and
-timing so they can be mapped to animation states later without guessing.
+The supplied GIF is a static vertical sprite strip (24x288), not a multi-frame
+animation. The known tile size for this strip is 24x32, giving nine sprites.
+The source GIF is never modified.
 """
 from pathlib import Path
 from PIL import Image, ImageSequence
@@ -16,55 +17,78 @@ OUT.mkdir(parents=True, exist_ok=True)
 if not SOURCE.is_file():
     raise SystemExit(f"Missing source GIF: {SOURCE}")
 
-# Remove previous generated PNGs only; never touch source artwork.
-for old in OUT.glob("frame_*.png"):
-    old.unlink()
+for pattern in ("sprite_*.png", "frame_*.png"):
+    for old in OUT.glob(pattern):
+        old.unlink()
 
-gif = Image.open(SOURCE)
-canvas_size = gif.size
-durations = []
-frame_count = 0
-
-def magenta_to_alpha(img):
+def remove_magenta(img):
     rgba = img.convert("RGBA")
-    px = rgba.load()
+    pixels = rgba.load()
     for y in range(rgba.height):
         for x in range(rgba.width):
-            r, g, b, a = px[x, y]
+            r, g, b, a = pixels[x, y]
             if a == 0:
                 continue
-            # The sheet uses a vivid magenta key. A soft threshold also
-            # removes magenta fringe pixels while preserving character colors.
-            magenta_strength = min(r, b) - g
-            if r >= 135 and b >= 135 and g <= 145 and magenta_strength >= 55:
-                # Fully remove clear key pixels; partially fade antialiased edge.
-                distance = min(255 - g, r, b)
-                alpha = max(0, min(255, int((magenta_strength - 45) * 3.2)))
-                if distance > 150 and magenta_strength > 145:
+            # Magenta key (#ff00ff), including antialiased magenta fringe.
+            strength = min(r, b) - g
+            if r >= 135 and b >= 135 and g <= 145 and strength >= 55:
+                alpha = max(0, min(255, int((strength - 45) * 3.2)))
+                if r > 220 and b > 220 and g < 45:
                     alpha = 0
-                px[x, y] = (r, g, b, min(a, alpha))
+                pixels[x, y] = (r, g, b, min(a, alpha))
     return rgba
 
-for index, frame in enumerate(ImageSequence.Iterator(gif), start=1):
-    duration = int(frame.info.get("duration", gif.info.get("duration", 100)))
-    durations.append(duration)
-    # Convert each fully composited displayed frame, not raw delta rectangles.
-    frame.seek(0) if False else None
-    displayed = frame.convert("RGBA")
-    if displayed.size != canvas_size:
-        displayed = displayed.resize(canvas_size)
-    clean = magenta_to_alpha(displayed)
-    clean.save(OUT / f"frame_{index:03d}.png", optimize=True)
-    frame_count += 1
+gif = Image.open(SOURCE)
+canvas = gif.size
+tile_w, tile_h = 24, 32
+
+if canvas == (24, 288):
+    # Confirmed layout: nine 24x32 character cells stacked vertically.
+    layout = "vertical-9x-24x32"
+elif canvas[0] % tile_w == 0 and canvas[1] % tile_h == 0:
+    layout = f"grid-{canvas[0] // tile_w}x{canvas[1] // tile_h}-24x32"
+else:
+    raise SystemExit(
+        f"Unexpected source dimensions {canvas}; refusing to guess crop boundaries."
+    )
+
+sprites = []
+for gif_index, frame in enumerate(ImageSequence.Iterator(gif), start=1):
+    sheet = remove_magenta(frame.convert("RGBA"))
+    cols = sheet.width // tile_w
+    rows = sheet.height // tile_h
+    for row in range(rows):
+        for col in range(cols):
+            tile = sheet.crop((
+                col * tile_w, row * tile_h,
+                (col + 1) * tile_w, (row + 1) * tile_h
+            ))
+            # Skip completely empty cells, but retain every visible sprite.
+            if tile.getbbox() is None:
+                continue
+            number = len(sprites) + 1
+            name = f"sprite_{number:03d}.png"
+            tile.save(OUT / name, optimize=True)
+            sprites.append({
+                "file": name,
+                "source_gif_frame": gif_index,
+                "row": row + 1,
+                "column": col + 1,
+                "width": tile_w,
+                "height": tile_h
+            })
 
 manifest = {
     "source": "assets/sprites/ContraSheet1.gif",
-    "canvas_width": canvas_size[0],
-    "canvas_height": canvas_size[1],
-    "frame_count": frame_count,
-    "durations_ms": durations,
-    "files": [f"frame_{i:03d}.png" for i in range(1, frame_count + 1)],
-    "notes": "Original GIF preserved. Each displayed animation frame exported to RGBA PNG; magenta key removed. Frames intentionally not assigned gameplay meanings yet."
+    "source_width": canvas[0],
+    "source_height": canvas[1],
+    "source_gif_frames": getattr(gif, "n_frames", 1),
+    "layout": layout,
+    "sprite_count": len(sprites),
+    "sprite_size": [tile_w, tile_h],
+    "background": "magenta key removed to alpha",
+    "sprites": sprites,
+    "notes": "Original GIF preserved. Crops are numbered in reading order (top to bottom, left to right). Gameplay pose mapping is intentionally not guessed."
 }
 (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-print(f"Extracted {frame_count} frames at {canvas_size[0]}x{canvas_size[1]} into {OUT}")
+print(f"Extracted {len(sprites)} sprites ({tile_w}x{tile_h}) from {canvas[0]}x{canvas[1]} source.")
