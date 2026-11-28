@@ -39,7 +39,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       <div class="test-hint">A / D lub ← / → RUCH TAKŻE PODCZAS STRZAŁU &nbsp; SPACE SKOK &nbsp; ↓ KUCANIE &nbsp; Z STRZAŁ &nbsp; ↑ CELUJ &nbsp; U KOLIZJE &nbsp; ESC MENU</div>
     </header>
     <div class="test-world">
-      <img class="test-stage-background" src="assets/stages/stage-0/Stage01-Desert-Background.jpg" alt="">
+      <img class="test-stage-background" src="assets/stages/stage-0-desert-2.jpg" alt="">
       <div class="test-collision-layer" aria-hidden="true"></div>
       <div class="test-player"><img alt="Bohater Contra"></div>
     </div>
