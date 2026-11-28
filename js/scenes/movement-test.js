@@ -37,9 +37,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       <div class="test-hint">A / D lub ← / → RUCH TAKŻE PODCZAS STRZAŁU &nbsp; SPACE SKOK &nbsp; ↓ KUCANIE &nbsp; Z STRZAŁ &nbsp; ↑ CELUJ &nbsp; ESC MENU</div>
     </header>
     <div class="test-world">
-      <div class="test-sky"></div>
-      <div class="test-mountains"></div>
-      <div class="test-ground"></div>
+      <img class="test-stage-background" src="assets/stages/stage-0/Stage01-Desert-Background.jpg" alt="">
       <div class="test-platforms"></div>
       <div class="test-player"><img alt="Bohater Contra"></div>
     </div>
@@ -49,6 +47,12 @@ export function startMovementTest({ playerCount = 1, onExit }) {
 
   const world = root.querySelector(".test-world");
   const platformLayer = root.querySelector(".test-platforms");
+  const stageScale = world.clientHeight / 240;
+  const stageWidth = 3400 * stageScale;
+  let cameraX = 0;
+  const stageBackground = root.querySelector(".test-stage-background");
+  stageBackground.style.width = `${stageWidth}px`;
+  stageBackground.style.height = "100%";
   const platformDefs = [
     { id:"mid-left", x:0.13, width:0.29, height:105 },
     { id:"mid-right", x:0.55, width:0.30, height:105 },
@@ -59,8 +63,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   const platforms = platformDefs.map(p => {
     const el = document.createElement("div");
     el.className = "test-platform";
-    el.style.left = (p.x * 100) + "%";
-    el.style.width = (p.width * 100) + "%";
+    el.style.left = (p.x * stageWidth) + "px";
+    el.style.width = (p.width * stageWidth) + "px";
     el.style.bottom = "calc(22% + " + p.height + "px)";
     platformLayer.append(el);
     return { ...p, el };
@@ -179,9 +183,9 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     const muzzleX = x + (aim.x < -0.1 ? 8 : aim.x > 0.1 ? 44 : 27);
     // CSS moves Bill upward with a negative translateY, so the muzzle must
     // use the same signed world offset. This keeps shots attached to him in a jump.
-    const muzzleY = world.clientHeight * 0.78 - y - (aim.y < -0.1 ? 55 : aim.y > 0.1 ? 23 : 43);
+    const muzzleY = world.clientHeight - y - (aim.y < -0.1 ? 55 : aim.y > 0.1 ? 23 : 43);
     const angle = Math.atan2(aim.y, aim.x) * 180 / Math.PI;
-    shot.style.left = `${muzzleX}px`;
+    shot.style.left = `${muzzleX - cameraX}px`;
     shot.style.top = `${muzzleY}px`;
     shot.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
     world.append(shot);
@@ -199,9 +203,9 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       const shot = shots[i];
       shot.x += shot.vx * dt;
       shot.y += shot.vy * dt;
-      shot.element.style.left = `${shot.x}px`;
+      shot.element.style.left = `${shot.x - cameraX}px`;
       shot.element.style.top = `${shot.y}px`;
-      if (shot.x < -24 || shot.x > world.clientWidth + 24 || shot.y < -24 || shot.y > world.clientHeight + 24) {
+      if (shot.x < -24 || shot.x > stageWidth + 24 || shot.y < -24 || shot.y > world.clientHeight + 24) {
         shot.element.remove();
         shots.splice(i, 1);
       }
@@ -230,7 +234,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     }
     if (moveDirection) facing = moveDirection;
     if (moveDirection) x += moveDirection * speed * dt;
-    x = Math.max(0, Math.min(world.clientWidth - 54, x));
+    x = Math.max(0, Math.min(stageWidth - 54, x));
 
     if (!onGround) {
       const previousY = y;
@@ -243,7 +247,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
         const now = performance.now();
         for (const p of platforms) {
           if (p.id === ignoredPlatform && now < ignorePlatformUntil) continue;
-          const overlaps = feetRight > p.x * world.clientWidth && feetLeft < (p.x + p.width) * world.clientWidth;
+          const overlaps = feetRight > p.x * stageWidth && feetLeft < (p.x + p.width) * stageWidth;
           if (overlaps && previousY >= p.height && y <= p.height) {
             y = p.height; vy = 0; onGround = true; landed = true; ignoredPlatform = null; break;
           }
@@ -263,8 +267,11 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       fireClock = 0;
     }
 
-    player.style.left = `${x}px`;
-    player.style.bottom = `calc(22% + ${y}px)`;
+    cameraX = Math.max(0, Math.min(stageWidth - world.clientWidth, x - world.clientWidth * 0.38));
+    player.style.left = `${x - cameraX}px`;
+    player.style.bottom = `${y}px`;
+    stageBackground.style.left = `${-cameraX}px`;
+    platformLayer.style.transform = `translateX(${-cameraX}px)`;
     updateShots(dt);
     updateSprite(dt, firing, aim);
     requestAnimationFrame(tick);
@@ -293,7 +300,12 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     if (key === "arrowright") facing = 1;
   }
   function keyup(event) { keys.delete(event.key.toLowerCase()); }
-  function resize() { x = Math.max(0, Math.min(x, world.clientWidth - 54)); }
+  function resize() {
+    const nextScale = world.clientHeight / 240;
+    const nextWidth = 3400 * nextScale;
+    x = Math.max(0, Math.min(x, nextWidth - 54));
+    stageBackground.style.width = `${nextWidth}px`;
+  }
   function cleanup() {
     running = false;
     window.removeEventListener("keydown", keydown);
