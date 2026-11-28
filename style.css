@@ -231,8 +231,8 @@ body {
   transform:translateX(-50%) scaleX(-1) scale(1.05);
 }
 .test-player.is-aiming-up img {
-  transform:translateX(-50%) scale(1.1875);
+  transform:translateX(-50%) scale(1.5);
 }
 .test-player.is-aiming-up.face-left img {
-  transform:translateX(-50%) scaleX(-1) scale(1.1875);
+  transform:translateX(-50%) scaleX(-1) scale(1.5);
 }
