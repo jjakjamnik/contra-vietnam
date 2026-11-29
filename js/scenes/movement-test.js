@@ -208,7 +208,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       height: spec.height,
       direction: spec.direction,
       frameClock: 0,
-      frameIndex: 0,
+      frameIndex: -1,
       fireClock: 0.4 + (enemies.length % 4) * 0.3,
       alive: true
     });
@@ -405,7 +405,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
         // Wylot przy lufie: nie nad głową. Pozycja pionowa zmienia się
         // odpowiednio do tego, czy karabin celuje poziomo, w górę czy w dół.
         const bulletX = enemyCenterX + enemy.direction * 22;
-        const bulletY = enemyFeetY - 36 - aimY * 10;
+        const bulletY = enemyFeetY - 36 + aimY * 10;
         world.append(bullet);
         enemyShots.push({
           element: bullet,
