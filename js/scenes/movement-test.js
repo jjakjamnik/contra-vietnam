@@ -179,11 +179,12 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   const enemyFrames = [74, 75, 76, 77];
   const enemies = [];
   const enemyShots = [];
-  // Jeden nieruchomy żołnierz co 30 metrów, od 15 m do 285 m.
-  // Wybieramy powierzchnię najbliższą głównej wysokości trasy.
-  const enemySpecs = Array.from({ length: 10 }, (_, index) => {
-    const x = 15 + index * 30;
-    const candidates = surfaces.filter(surface => x >= surface.start && x <= surface.end);
+  // Gęstsze rozmieszczenie: żołnierz co 10 m, wyłącznie na istniejącej platformie.
+  // Współrzędne platform są w pikselach obrazu, dlatego pozycję w metrach mnożymy przez 10.
+  const enemySpecs = Array.from({ length: 29 }, (_, index) => {
+    const x = 10 + index * 10;
+    const sourceX = x * 10;
+    const candidates = surfaces.filter(surface => sourceX >= surface.start && sourceX <= surface.end);
     const surface = candidates.sort((a, b) => Math.abs(a.height) - Math.abs(b.height))[0];
     return surface ? { type: "shooting", x, height: surface.height, direction: 1 } : null;
   }).filter(Boolean);
@@ -385,8 +386,12 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       if (enemy.fireClock <= 0) {
         const bullet = document.createElement("span");
         bullet.className = "test-enemy-shot";
-        const bulletX = enemy.x * 10 * stageScale + enemy.direction * 17 * stageScale;
-        const bulletY = world.clientHeight - (groundBase() + enemy.height * stageScale + 36 * stageScale);
+        // Punkt wylotu liczony w pikselach ekranowych względem widocznego sprite'a:
+        // pocisk ma pojawić się przy końcówce lufy, tuż przed żołnierzem.
+        const enemyCenterX = enemy.x * 10 * stageScale;
+        const enemyFeetY = world.clientHeight - (groundBase() + enemy.height * stageScale);
+        const bulletX = enemyCenterX + enemy.direction * 22;
+        const bulletY = enemyFeetY - 36;
         world.append(bullet);
         enemyShots.push({ element: bullet, x: bulletX, y: bulletY, vx: enemy.direction * 250 * stageScale });
         enemy.fireClock = 1.65 + (enemy.x % 3) * 0.12;
