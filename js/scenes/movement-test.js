@@ -369,9 +369,9 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       }
     }
 
-    // Below -5 m, reset this test run. Life deduction will be connected
-    // when the real life system is implemented.
-    if (y < -5 / METERS_PER_SOURCE_PIXEL * stageScale) {
+    // At -8 m and below Bill reaches the death boundary. For now, reset the test run;
+    // life deduction will be connected when the real life system is implemented.
+    if (y <= -8 / METERS_PER_SOURCE_PIXEL * stageScale) {
       x = startX;
       y = surfaces[0].height * stageScale;
       vy = 0;
