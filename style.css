@@ -322,79 +322,80 @@ body {
 }
 
 
-/* Main-menu controls page: same pixel font, sizing and palette as menu. */
+
+/* Full-screen controls/settings page, styled like the title menu. */
 .controls-screen {
   position:absolute;
-  z-index:6;
-  left:20%;
-  top:49%;
-  width:62%;
-  padding:clamp(10px,1.8vw,22px);
-  background:rgba(0,0,0,.92);
-  border:2px solid #7d234d;
-  box-shadow:4px 4px #260b1b;
+  z-index:10;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:4%;
+  background:#000;
+  border:0;
+  box-shadow:none;
 }
 .controls-screen[hidden] { display:none !important; }
+.controls-content {
+  width:min(760px, 88%);
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:clamp(14px,2.2vh,26px);
+}
 .controls-screen h2 {
-  margin:0 0 clamp(12px,1.8vw,22px);
-  color:#fff;
+  margin:0 0 clamp(4px,1vh,12px);
+  color:#d5d5d5;
   font:inherit;
-  font-size:clamp(11px,1.55vw,18px);
+  font-size:clamp(15px,2.2vw,25px);
+  line-height:1.5;
+  text-align:center;
+  letter-spacing:1px;
   text-shadow:3px 3px #64113b;
 }
-.control-list { display:flex; flex-direction:column; gap:clamp(7px,1.05vw,13px); }
+.control-list {
+  display:flex;
+  flex-direction:column;
+  gap:clamp(8px,1.35vh,15px);
+}
 .control-list p {
   display:flex;
   justify-content:space-between;
-  gap:10px;
+  align-items:baseline;
+  gap:16px;
   margin:0;
   color:#aaa;
-  font-size:clamp(6px,.78vw,10px);
+  font-size:clamp(8px,1.05vw,12px);
   line-height:1.6;
+  text-shadow:2px 2px #50102f;
 }
-.control-list b { color:#e6e52b; font:inherit; text-align:right; }
-.controls-back {
-  margin-top:clamp(12px,1.8vw,22px);
-  min-width:0;
-  font-size:clamp(9px,1.2vw,14px);
+.control-list b {
+  color:#e6e52b;
+  font:inherit;
+  text-align:right;
+  white-space:nowrap;
 }
-.game-scoreboard {
-  position:absolute;
-  z-index:6;
-  top:3%;
-  left:3%;
+.settings-list {
   display:flex;
-  flex-direction:column;
-  gap:9px;
-  color:#f0eee0;
-  font-family:"Press Start 2P",monospace;
-  font-size:clamp(7px,.9vw,11px);
-  line-height:1.6;
-  text-shadow:2px 2px #17120d;
-  pointer-events:none;
+  justify-content:center;
+  margin-top:clamp(3px,1vh,10px);
 }
-.score-line,.lives-line { display:flex; gap:12px; align-items:center; }
-.score-line span { color:#e6e52b; }
-.score-line strong,.lives-line strong { font:inherit; color:#fff; }
-.lives-line strong { color:#e83e42; letter-spacing:2px; }
-.test-hud { top:auto; bottom:3%; left:3%; right:auto; }
-.test-hint { display:none !important; }
+.setting-toggle {
+  justify-content:center;
+  min-width:clamp(220px,32vw,390px);
+  font-size:clamp(10px,1.35vw,16px);
+}
+.controls-back {
+  align-self:center;
+  justify-content:center;
+  min-width:clamp(220px,32vw,390px);
+  margin-top:0;
+  font-size:clamp(10px,1.35vw,16px);
+}
 @media(max-width:600px) {
-  .controls-screen { left:9%; top:48%; width:82%; }
-  .control-list p { font-size:clamp(6px,1.5vw,9px); }
-}
-
-/* Actual Contra life icon from ContraSheet8 sprite 040. */
-.life-icons {
-  display:inline-flex;
-  align-items:center;
-  gap:5px;
-}
-.life-icons img {
-  display:block;
-  width:18px;
-  height:30px;
-  object-fit:contain;
-  image-rendering:pixelated;
-  image-rendering:crisp-edges;
+  .controls-content { width:94%; gap:clamp(10px,1.6vh,16px); }
+  .control-list { gap:clamp(7px,1.1vh,11px); }
+  .control-list p { font-size:clamp(7px,1.8vw,10px); gap:8px; }
+  .setting-toggle,.controls-back { min-width:70%; }
 }
