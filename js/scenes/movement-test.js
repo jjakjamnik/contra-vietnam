@@ -42,8 +42,9 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       <div class="lives-line"><strong class="life-icons" aria-label="3 życia"><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""></strong></div>
     </div>
     <div class="test-world">
-      <img class="test-stage-background" src="assets/stages/stage-0-desert-2.jpg" alt="">
+      <img class="test-stage-background" src="assets/stages/stage-0-desert-3.jpg" alt="">
       <div class="test-collision-layer" aria-hidden="true"></div>
+      <div class="test-ruler" aria-hidden="true"></div>
       <div class="test-player"><img alt="Bohater Contra"></div>
     </div>
     <footer class="test-footer">MAPOWANIE SPRITE’ÓW BILLA · ${playerCount} GRACZ</footer>
@@ -62,6 +63,24 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   stageBackground.style.height = `${world.clientHeight * 0.6}px`;
   stageBackground.style.bottom = `${world.clientHeight * 0.2}px`;
   const collisionLayer = root.querySelector(".test-collision-layer");
+  const ruler = root.querySelector(".test-ruler");
+  const METERS_PER_SOURCE_PIXEL = 0.1; // umowne: 10 px grafiki = 1 m gry
+  const RULER_INTERVAL_METERS = 20;
+  const rulerMarks = [];
+  for (let meters = 0; meters <= STAGE_0_COLLISION.imageWidth * METERS_PER_SOURCE_PIXEL; meters += RULER_INTERVAL_METERS) {
+    const mark = document.createElement("span");
+    mark.className = "test-ruler-mark";
+    mark.innerHTML = `<i></i><b>${meters} m</b>`;
+    ruler.append(mark);
+    rulerMarks.push({ element: mark, sourceX: meters / METERS_PER_SOURCE_PIXEL });
+  }
+  function updateRuler() {
+    for (const mark of rulerMarks) {
+      const screenX = mark.sourceX * stageScale - cameraX;
+      mark.element.style.transform = `translateX(${screenX}px)`;
+      mark.element.style.display = screenX < -30 || screenX > world.clientWidth + 30 ? "none" : "block";
+    }
+  }
   const surfaces = STAGE_0_COLLISION.surfaces;
   let collisionDebug = false;
 
@@ -301,6 +320,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     player.style.left = `${x - cameraX}px`;
     player.style.bottom = `${groundBase() + y}px`;
     stageBackground.style.left = `${-cameraX}px`;
+    updateRuler();
     updateShots(dt);
     updateSprite(dt, firing, aim);
     requestAnimationFrame(tick);
@@ -331,6 +351,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     stageBackground.style.height = `${world.clientHeight * 0.6}px`;
     stageBackground.style.bottom = `${world.clientHeight * 0.2}px`;
     drawCollisionMap();
+    updateRuler();
   }
   function cleanup() {
     running = false;
