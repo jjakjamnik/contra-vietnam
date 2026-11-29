@@ -68,16 +68,19 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   const METERS_PER_SOURCE_PIXEL = 0.1; // umowne: 10 px grafiki = 1 m gry
   const rulerMarks = [];
   const totalMeters = Math.floor(STAGE_0_COLLISION.imageWidth * METERS_PER_SOURCE_PIXEL);
-  // One small tick for every metre; every twentieth metre gets a taller,
-  // labelled major tick. Both rulers share the same world coordinates.
+  // One tick per metre. The top ruler projects vertical guide lines down through
+  // the playfield, making X coordinates easy to transfer to the map.
   for (let meters = 0; meters <= totalMeters; meters += 1) {
     const major = meters % 20 === 0;
-    const mark = document.createElement("span");
-    mark.className = `test-ruler-mark${major ? " is-major" : ""}`;
-    if (major) mark.innerHTML = `<i></i><b>${meters} m</b>`;
-    else mark.innerHTML = "<i></i>";
-    for (const rulerElement of rulers) rulerElement.append(mark.cloneNode(true));
-    rulerMarks.push({ elements: rulers.map(rulerElement => rulerElement.lastElementChild), sourceX: meters / METERS_PER_SOURCE_PIXEL });
+    const topMark = document.createElement("span");
+    topMark.className = `test-ruler-mark test-ruler-guide${major ? " is-major" : ""}`;
+    topMark.innerHTML = major ? `<i></i><b>${meters} m</b>` : "<i></i>";
+    const bottomMark = document.createElement("span");
+    bottomMark.className = `test-ruler-mark test-ruler-tick${major ? " is-major" : ""}`;
+    bottomMark.innerHTML = major ? `<i></i><b>${meters} m</b>` : "<i></i>";
+    rulers[0].append(topMark);
+    rulers[1].append(bottomMark);
+    rulerMarks.push({ elements: [topMark, bottomMark], sourceX: meters / METERS_PER_SOURCE_PIXEL });
   }
   function updateRuler() {
     for (const mark of rulerMarks) {
@@ -98,6 +101,10 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       const line = document.createElement("div");
       line.className = "test-collision-line";
       line.dataset.surface = surface.id;
+      const number = document.createElement("b");
+      number.className = "test-collision-number";
+      number.textContent = String(surfaces.indexOf(surface) + 1);
+      line.append(number);
       line.style.left = `${surface.start * stageScale}px`;
       line.style.width = `${(surface.end - surface.start) * stageScale}px`;
       line.style.bottom = `${groundBase() + surface.height * stageScale}px`;
