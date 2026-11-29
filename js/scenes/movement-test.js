@@ -49,6 +49,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       <div class="test-height-ruler" aria-hidden="true"></div>
       <div class="test-pause-overlay" hidden>PAUZA<br><small>P — WZNÓW</small></div>
       <div class="test-player"><img alt="Bohater Contra"></div>
+      <div class="test-enemies" aria-label="Przeciwnicy"></div>
     </div>
     <footer class="test-footer">MAPOWANIE SPRITE’ÓW BILLA · ${playerCount} GRACZ</footer>
   `;
@@ -174,6 +175,38 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   const pauseOverlay = root.querySelector(".test-pause-overlay");
   const keys = new Set();
   const shots = [];
+  const enemyLayer = root.querySelector(".test-enemies");
+  const enemyFrames = [74, 75, 76, 77];
+  const enemies = [];
+  const enemySpecs = [
+    { surfaceId: "platform-1", min: 3, max: 25, x: 15 },
+    { surfaceId: "platform-2", min: 39, max: 77, x: 58 },
+    { surfaceId: "platform-3", min: 91, max: 119, x: 105 },
+    { surfaceId: "platform-7", min: 153, max: 197, x: 175 }
+  ];
+  for (const spec of enemySpecs) {
+    const surface = surfaces.find(item => item.id === spec.surfaceId);
+    if (!surface) continue;
+    const element = document.createElement("div");
+    element.className = "test-enemy";
+    const enemyImg = document.createElement("img");
+    enemyImg.src = "assets/sprites/extracted/ContraSheet3/sprite_074.png";
+    enemyImg.alt = "";
+    element.append(enemyImg);
+    enemyLayer.append(element);
+    enemies.push({
+      element,
+      image: enemyImg,
+      x: spec.x,
+      min: spec.min,
+      max: spec.max,
+      height: surface.height,
+      direction: enemies.length % 2 === 0 ? 1 : -1,
+      speed: 3.2,
+      frameClock: 0,
+      frameIndex: 0
+    });
+  }
   const gravity = 1450;
   const jumpVelocity = -620;
   const speed = 190;
@@ -317,6 +350,28 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     }
   }
 
+  function updateEnemies(dt) {
+    for (const enemy of enemies) {
+      enemy.x += enemy.direction * enemy.speed * dt;
+      if (enemy.x >= enemy.max) {
+        enemy.x = enemy.max;
+        enemy.direction = -1;
+      } else if (enemy.x <= enemy.min) {
+        enemy.x = enemy.min;
+        enemy.direction = 1;
+      }
+      enemy.frameClock += dt;
+      const nextFrame = Math.floor(enemy.frameClock / 0.16) % enemyFrames.length;
+      if (nextFrame !== enemy.frameIndex) {
+        enemy.frameIndex = nextFrame;
+        enemy.image.src = `assets/sprites/extracted/ContraSheet3/sprite_${String(enemyFrames[nextFrame]).padStart(3, "0")}.png`;
+      }
+      enemy.element.style.left = `${enemy.x * 10 * stageScale - cameraX - 22}px`;
+      enemy.element.style.bottom = `${groundBase() + enemy.height * stageScale}px`;
+      enemy.element.classList.toggle("face-left", enemy.direction < 0);
+    }
+  }
+
   function tick(time) {
     if (!running) return;
     if (paused) { last = time; requestAnimationFrame(tick); return; }
@@ -425,6 +480,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     stageBackground.style.left = `${-cameraX}px`;
     updateRuler();
     updateShots(dt);
+    updateEnemies(dt);
     updateSprite(dt, firing, aim);
     requestAnimationFrame(tick);
   }
@@ -481,6 +537,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     window.removeEventListener("keyup", keyup);
     window.removeEventListener("resize", resize);
     shots.forEach(shot => shot.element.remove());
+    enemies.forEach(enemy => enemy.element.remove());
     root.remove();
   }
   window.addEventListener("keydown", keydown);
