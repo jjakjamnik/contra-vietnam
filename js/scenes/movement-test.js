@@ -63,9 +63,19 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   const groundBase = () => world.clientHeight * 0.34;
   let cameraX = 0;
   const stageBackground = root.querySelector(".test-stage-background");
-  stageBackground.style.width = `${stageWidth}px`;
-  stageBackground.style.height = `${240 * stageScale}px`;
-  stageBackground.style.bottom = `${groundBase() - 150 * stageScale}px`
+  // Show the preview at its intrinsic 2120×742 proportions; scale only
+  // with the game's world scale, never stretch it to the 400 m collision map.
+  function sizeStageArtwork() {
+    const sourceWidth = stageBackground.naturalWidth || 2120;
+    const sourceHeight = stageBackground.naturalHeight || 742;
+    stageBackground.style.width = `${sourceWidth * stageScale}px`;
+    stageBackground.style.height = `${sourceHeight * stageScale}px`;
+    // Align the main upper rock ledge (about 430 px from the source top)
+    // with the zero-height route baseline.
+    stageBackground.style.bottom = `${groundBase() - (sourceHeight - 430) * stageScale}px`;
+  }
+  if (stageBackground.complete && stageBackground.naturalWidth) sizeStageArtwork();
+  else stageBackground.addEventListener("load", sizeStageArtwork, { once: true });
   const collisionLayer = root.querySelector(".test-collision-layer");
   const rulers = [...root.querySelectorAll(".test-ruler")];
   const heightRuler = root.querySelector(".test-height-ruler");
@@ -583,9 +593,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     stageScale = nextScale;
     stageWidth = STAGE_1_COLLISION.imageWidth * nextScale;
     x = Math.max(0, Math.min(x, stageWidth - 54));
-    stageBackground.style.width = `${stageWidth}px`;
-    stageBackground.style.height = `${240 * stageScale}px`;
-    stageBackground.style.bottom = `${groundBase() - 150 * stageScale}px`
+    sizeStageArtwork();
     drawCollisionMap();
     updateRuler();
     updateHeightRuler();
