@@ -581,3 +581,18 @@ body {
   color:#d5d5d5;
   font:clamp(9px,1.3vw,14px)/1.5 "Press Start 2P",monospace;
 }
+
+
+/* NES-style interstitial shown after selecting a player and before Stage 1. */
+.level-briefing{position:fixed;z-index:1000;inset:0;display:block;overflow:hidden;background:#000;color:#d8d8d8;font-family:"Press Start 2P",monospace;image-rendering:pixelated}
+.briefing-top{position:absolute;top:10%;left:6%;right:6%;display:flex;justify-content:space-between;align-items:flex-start}
+.briefing-player{display:flex;flex-direction:column;gap:clamp(12px,2.2vh,22px);min-width:34%;font-size:clamp(9px,1.05vw,13px);line-height:1.5}
+.briefing-player b,.briefing-player span{font:inherit;white-space:nowrap}
+.briefing-player span{color:#bdbdbd}
+.briefing-hi{position:absolute;top:25%;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;color:#bdbdbd;font-size:clamp(9px,1.05vw,13px);line-height:1.5}
+.briefing-hi b,.briefing-hi span{font:inherit}
+.briefing-stage{position:absolute;left:0;right:0;top:53%;display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2vh,20px);color:#d8d8d8;text-align:center;font-size:clamp(9px,1.05vw,13px);line-height:1.6}
+.briefing-stage span,.briefing-stage strong{font:inherit;font-weight:normal}
+.briefing-stage strong{animation:briefing-blink .8s steps(2,end) infinite}
+@keyframes briefing-blink{50%{visibility:hidden}}
+@media(max-width:520px){.briefing-player,.briefing-hi,.briefing-stage{font-size:clamp(7px,2.2vw,10px)}.briefing-top{left:5%;right:5%}}
