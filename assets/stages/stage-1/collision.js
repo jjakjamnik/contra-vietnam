@@ -9,7 +9,7 @@ export const STAGE_1_COLLISION = {
     { id: "platform-1", start: 0, end: 280, height: 0 },
     { id: "platform-2", start: 140, end: 200, height: -20 },
     { id: "platform-3", start: 300, end: 700, height: 0 },
-    { id: "platform-4", start: 340, end: 520, height: -10 },
+    { id: "platform-4", start: 340, end: 520, height: -30 },
     { id: "platform-5", start: 220, end: 440, height: 20 },
     { id: "platform-6", start: 780, end: 1020, height: 0 },
     { id: "platform-7", start: 1040, end: 1080, height: 0 },
@@ -26,6 +26,8 @@ export const STAGE_1_COLLISION = {
     { id: "platform-18", start: 1820, end: 1900, height: -20 },
     { id: "platform-19", start: 1340, end: 1400, height: 50 },
     { id: "platform-20", start: 1720, end: 1820, height: -30 },
-    { id: "platform-21", start: 1500, end: 1800, height: 30 }
+    { id: "platform-21", start: 2040, end: 2120, height: 20 },
+    { id: "platform-22", start: 2100, end: 2200, height: 40 },
+    { id: "platform-23", start: 2160, end: 2600, height: 60 }
   ]
 };
