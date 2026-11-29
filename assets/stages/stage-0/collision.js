@@ -1,18 +1,32 @@
-// Collision surfaces traced against stage-0-desert-3.jpg (source-image coordinates).
-// Coordinates use source-image pixels. height is relative to the main grass line:
-// positive = higher ledge, negative = lower ledge.
+// Collision surfaces traced from stage-0-desert-5-kolizje.jpg.
+// Coordinates are source-image pixels (2928x208). Height is relative to the
+// leftmost main route: positive = higher ledge, negative = lower ledge.
 export const STAGE_0_COLLISION = {
   imageWidth: 2928,
   imageHeight: 208,
   surfaces: [
-    { id: "grass-left", start: 0, end: 780, height: 0 },
-    { id: "grass-after-bridge", start: 780, end: 1338, height: 0 },
-    { id: "lower-ledge-1", start: 1342, end: 1523, height: -19 },
-    { id: "grass-middle", start: 1525, end: 1810, height: 0 },
-    { id: "grass-middle-right", start: 1967, end: 2168, height: 0 },
-    { id: "raised-bunker-top", start: 2171, end: 2368, height: 42 },
-    { id: "grass-right-step", start: 2370, end: 2480, height: -2 },
-    { id: "lower-ledge-2", start: 2625, end: 2715, height: -20 },
-    { id: "grass-far-right", start: 2717, end: 2928, height: -24 }
+    { id: "west-wall-top", start: 0, end: 378, height: 0 },
+    { id: "lower-ledge-west", start: 354, end: 489, height: -39 },
+
+    { id: "approach-to-bridge", start: 552, end: 953, height: 0 },
+    // The bridge deck is intentionally walkable even though it is not outlined
+    // in the user's collision reference. It sits above the lower ground route.
+    { id: "bridge-deck", start: 890, end: 1105, height: 39 },
+
+    { id: "main-route-east-of-bridge", start: 1125, end: 1471, height: 0 },
+    { id: "lower-ledge-east-1", start: 1178, end: 1286, height: -49 },
+    { id: "small-ledge-east-1", start: 1543, end: 1608, height: 0 },
+    { id: "small-ledge-east-2", start: 1585, end: 1712, height: 22 },
+    { id: "raised-rock-platform", start: 1673, end: 1886, height: 66 },
+    { id: "raised-rock-step", start: 1700, end: 1790, height: 45 },
+    { id: "mid-rock-ledge", start: 1800, end: 1878, height: 22 },
+    { id: "main-rock-path", start: 1805, end: 1878, height: 0 },
+    { id: "short-rock-ledge", start: 1892, end: 1985, height: 0 },
+    { id: "lower-rock-ledge", start: 1930, end: 2005, height: -31 },
+    { id: "watchtower-platform", start: 2070, end: 2258, height: 0 },
+    { id: "upper-watchtower-ledge", start: 2160, end: 2262, height: 45 },
+    { id: "upper-right-ledge", start: 2317, end: 2415, height: 47 },
+    { id: "hangar-approach-lower", start: 2426, end: 2550, height: -39 },
+    { id: "hangar-approach", start: 2550, end: 2928, height: -29 }
   ]
 };
