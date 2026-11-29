@@ -355,8 +355,11 @@ export function startMovementTest({ playerCount = 1, onExit }) {
           const left = surface.start * stageScale;
           const right = surface.end * stageScale;
           const surfaceY = surface.height * stageScale;
-          const overlaps = feetRight > left && feetLeft < right;
-          if (overlaps && previousY >= surfaceY && y <= surfaceY) {
+          // Bill must have crossed onto the platform with his centre.
+          // Feet overlap alone can snap him back onto the ledge he just left.
+          const centerX = x + 27;
+          const centerOnSurface = centerX >= left && centerX <= right;
+          if (centerOnSurface && previousY >= surfaceY && y <= surfaceY) {
             y = surfaceY;
             vy = 0;
             onGround = true;
