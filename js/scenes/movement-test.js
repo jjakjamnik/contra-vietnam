@@ -179,13 +179,17 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   const enemyFrames = [74, 75, 76, 77];
   const enemies = [];
   const enemyShots = [];
-  // Gęstsze rozmieszczenie: żołnierz co 10 m, wyłącznie na istniejącej platformie.
-  // Współrzędne platform są w pikselach obrazu, dlatego pozycję w metrach mnożymy przez 10.
-  const enemySpecs = Array.from({ length: 29 }, (_, index) => {
-    const x = 10 + index * 10;
+  // Żołnierze co około 25–30 m. Dobieramy różne wysokości z platform,
+  // które rzeczywiście przebiegają pod daną pozycją.
+  const enemyPositions = [15, 42, 69, 96, 127, 154, 181, 205, 240, 270, 295];
+  const preferredEnemyHeights = [0, 40, -40, 80, 0, -40, 60, 40, 100, -40, -40];
+  const enemySpecs = enemyPositions.map((x, index) => {
     const sourceX = x * 10;
     const candidates = surfaces.filter(surface => sourceX >= surface.start && sourceX <= surface.end);
-    const surface = candidates.sort((a, b) => Math.abs(a.height) - Math.abs(b.height))[0];
+    const preferredHeight = preferredEnemyHeights[index];
+    const surface = candidates.sort((a, b) =>
+      Math.abs(a.height - preferredHeight) - Math.abs(b.height - preferredHeight)
+    )[0];
     return surface ? { type: "shooting", x, height: surface.height, direction: 1 } : null;
   }).filter(Boolean);
   for (const spec of enemySpecs) {
@@ -370,39 +374,57 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   function updateEnemies(dt) {
     for (const enemy of enemies) {
       if (!enemy.alive) continue;
-      // Żołnierze stoją w miejscu, ale cały czas obracają się w stronę Billa.
-      const playerCenter = (x + 27) / (10 * stageScale);
-      enemy.direction = playerCenter < enemy.x ? -1 : 1;
-      const frames = enemy.direction < 0 ? [5, 7] : [6, 10];
+      // Kierunek strzału zależy od położenia Billa: poziomo albo po skosie w górę/dół.
+      const enemyCenterX = enemy.x * 10 * stageScale;
+      const enemyFeetY = world.clientHeight - (groundBase() + enemy.height * stageScale);
+      const playerCenterX = x + 27;
+      const playerFeetY = world.clientHeight - (groundBase() + y);
+      const dx = playerCenterX - enemyCenterX;
+      const dy = playerFeetY - enemyFeetY;
+      enemy.direction = dx < 0 ? -1 : 1;
+      const verticalAim = Math.abs(dy) > 34;
+      const aimY = verticalAim ? (dy < 0 ? -1 : 1) : 0;
+      const frames = verticalAim
+        ? (aimY < 0
+            ? (enemy.direction < 0 ? [1, 3] : [2, 4])
+            : (enemy.direction < 0 ? [8, 8] : [9, 9]))
+        : (enemy.direction < 0 ? [5, 7] : [6, 10]);
       enemy.frameClock += dt;
       const nextFrame = Math.floor(enemy.frameClock / 0.24) % frames.length;
       if (nextFrame !== enemy.frameIndex) {
         enemy.frameIndex = nextFrame;
         enemy.image.src = `assets/sprites/extracted/ContraSheet3/sprite_${String(frames[nextFrame]).padStart(3, "0")}.png`;
       }
-      enemy.element.style.left = `${enemy.x * 10 * stageScale - cameraX - 27}px`;
+      enemy.element.style.left = `${enemyCenterX - cameraX - 27}px`;
       enemy.element.style.bottom = `${groundBase() + enemy.height * stageScale}px`;
       enemy.fireClock -= dt;
       if (enemy.fireClock <= 0) {
         const bullet = document.createElement("span");
         bullet.className = "test-enemy-shot";
-        // Punkt wylotu liczony w pikselach ekranowych względem widocznego sprite'a:
-        // pocisk ma pojawić się przy końcówce lufy, tuż przed żołnierzem.
-        const enemyCenterX = enemy.x * 10 * stageScale;
-        const enemyFeetY = world.clientHeight - (groundBase() + enemy.height * stageScale);
+        const diagonal = verticalAim ? Math.SQRT1_2 : 1;
+        // Wylot przy lufie: nie nad głową. Pozycja pionowa zmienia się
+        // odpowiednio do tego, czy karabin celuje poziomo, w górę czy w dół.
         const bulletX = enemyCenterX + enemy.direction * 22;
-        const bulletY = enemyFeetY - 36;
+        const bulletY = enemyFeetY - 36 - aimY * 10;
         world.append(bullet);
-        enemyShots.push({ element: bullet, x: bulletX, y: bulletY, vx: enemy.direction * 250 * stageScale });
+        enemyShots.push({
+          element: bullet,
+          x: bulletX,
+          y: bulletY,
+          vx: enemy.direction * 250 * stageScale * diagonal,
+          vy: aimY * 250 * stageScale * diagonal
+        });
         enemy.fireClock = 1.65 + (enemy.x % 3) * 0.12;
       }
     }
     for (let i = enemyShots.length - 1; i >= 0; i--) {
       const shot = enemyShots[i];
       shot.x += shot.vx * dt;
+      shot.y += shot.vy * dt;
       shot.element.style.left = `${shot.x - cameraX}px`;
       shot.element.style.top = `${shot.y}px`;
-      if (shot.x < cameraX - 30 || shot.x > cameraX + world.clientWidth + 30) {
+      if (shot.x < cameraX - 30 || shot.x > cameraX + world.clientWidth + 30 ||
+          shot.y < -30 || shot.y > world.clientHeight + 30) {
         shot.element.remove();
         enemyShots.splice(i, 1);
       }
