@@ -100,7 +100,12 @@ export function startMovementTest({ playerCount = 1, onExit }) {
 
   function surfaceAt(worldX) {
     const imageX = worldX / stageScale;
-    return surfaces.find(surface => imageX >= surface.start && imageX <= surface.end) || null;
+    const candidates = surfaces.filter(surface => imageX >= surface.start && imageX <= surface.end);
+    // Where a lower/upper ledge overlaps the main route, keep Bill on the
+    // surface whose height is closest to his current feet position.
+    return candidates.sort((a, b) =>
+      Math.abs(a.height * stageScale - y) - Math.abs(b.height * stageScale - y)
+    )[0] || null;
   }
 
   drawCollisionMap();
