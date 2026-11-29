@@ -1,7 +1,6 @@
 // Plansza 1: Pustynna Burza (4000 × 208 px).
 // Współrzędne wpisujemy w metrach; 1 m = 10 px obrazu źródłowego.
-// Wysokość i X mają tę samą skalę: 1 m = 10 px obrazu źródłowego. Bez dodatkowych mnożników.
-// Nowa mapa kolizji — numeracja platform od początku.
+// Wysokość i X mają tę samą skalę: 1 m = 10 px obrazu źródłowego.
 export const STAGE_1_COLLISION = {
   imageWidth: 4000,
   imageHeight: 208,
@@ -36,5 +35,23 @@ export const STAGE_1_COLLISION = {
     { id: "platform-28", start: 2320, end: 2340, height: -60 },
     { id: "platform-29", start: 2380, end: 2600, height: 0 },
     { id: "platform-30", start: 2380, end: 3000, height: -40 },
-    { id: "    { id: "    { id: "    { id: "    { id: "    { id: "    { id: "    { id: "    { id: "    { id: "    { id: "    { id: "    { id: "    { id: "    { id: "    { id: "    { id: "    { id: "  ]
+    { id: "platform-31", start: 3000, end: 3100, height: 0 },
+    { id: "platform-32", start: 3060, end: 3140, height: 40 },
+    { id: "platform-33", start: 3140, end: 3200, height: 0 },
+    { id: "platform-34", start: 3180, end: 3240, height: 80 },
+    { id: "platform-35", start: 3240, end: 3300, height: 40 },
+    { id: "platform-36", start: 3280, end: 3340, height: 0 },
+    { id: "platform-37", start: 3340, end: 3400, height: 60 },
+    { id: "platform-38", start: 3380, end: 3440, height: 0 },
+    { id: "platform-39", start: 3440, end: 3500, height: -40 },
+    { id: "platform-40", start: 3480, end: 3540, height: 40 },
+    { id: "platform-41", start: 3540, end: 3600, height: 0 },
+    { id: "platform-42", start: 3580, end: 3660, height: 80 },
+    { id: "platform-43", start: 3640, end: 3700, height: 40 },
+    { id: "platform-44", start: 3680, end: 3740, height: 0 },
+    { id: "platform-45", start: 3740, end: 3800, height: 60 },
+    { id: "platform-46", start: 3780, end: 3860, height: 0 },
+    { id: "platform-47", start: 3840, end: 3920, height: 40 },
+    { id: "platform-48", start: 3900, end: 4000, height: 0 }
+  ]
 };
