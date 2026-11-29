@@ -417,41 +417,45 @@ body {
 }
 
 
-/* Subtle world-coordinate ruler: 20 m markers, 10 source px = 1 game metre. */
+/* World-coordinate ruler: clear 20 m markers, kept above the collision debug layer. */
 .test-ruler {
   position:absolute;
-  z-index:2;
+  z-index:5;
   left:0;
   right:0;
   bottom:7px;
-  height:25px;
+  height:29px;
   pointer-events:none;
-  border-bottom:1px solid rgba(255,239,196,.22);
+  border-bottom:1px solid rgba(255,239,196,.7);
+  background:linear-gradient(to top,rgba(18,20,18,.48),rgba(18,20,18,0));
   overflow:hidden;
 }
 .test-ruler-mark {
   position:absolute;
   left:0;
   bottom:0;
-  height:25px;
+  height:29px;
   width:1px;
-  opacity:.62;
+  opacity:1;
 }
 .test-ruler-mark i {
   position:absolute;
   left:0;
   bottom:0;
-  width:1px;
-  height:11px;
-  background:rgba(255,239,196,.55);
+  width:2px;
+  height:13px;
+  background:#fff0bd;
+  box-shadow:0 0 3px #24190d;
 }
 .test-ruler-mark b {
   position:absolute;
-  left:4px;
-  bottom:12px;
-  color:rgba(255,245,215,.68);
-  font:9px/1 monospace;
-  font-weight:normal;
+  left:5px;
+  bottom:15px;
+  padding:2px 3px;
+  border-radius:2px;
+  color:#fff4d5;
+  background:rgba(20,18,13,.72);
+  font: bold 10px/1 monospace;
   white-space:nowrap;
-  text-shadow:1px 1px 2px #382719;
+  text-shadow:1px 1px 2px #000;
 }
