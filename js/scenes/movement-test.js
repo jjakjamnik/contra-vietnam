@@ -178,11 +178,19 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   const enemyLayer = root.querySelector(".test-enemies");
   const enemyFrames = [74, 75, 76, 77];
   const enemies = [];
+  // Czterech patrolujących żołnierzy oraz sześciu nowych:
+  // trzech stojących i trzech prowadzących ogień (bez własnych pocisków).
   const enemySpecs = [
-    { surfaceId: "platform-1", min: 3, max: 25, x: 15 },
-    { surfaceId: "platform-2", min: 39, max: 77, x: 58 },
-    { surfaceId: "platform-3", min: 91, max: 119, x: 105 },
-    { surfaceId: "platform-7", min: 153, max: 197, x: 175 }
+    { type: "patrol", surfaceId: "platform-1", min: 3, max: 25, x: 15 },
+    { type: "patrol", surfaceId: "platform-2", min: 39, max: 77, x: 58 },
+    { type: "patrol", surfaceId: "platform-3", min: 91, max: 119, x: 105 },
+    { type: "patrol", surfaceId: "platform-7", min: 153, max: 197, x: 175 },
+    { type: "standing", surfaceId: "platform-1", x: 27, direction: -1, sprite: 5 },
+    { type: "standing", surfaceId: "platform-2", x: 72, direction: 1, sprite: 6 },
+    { type: "standing", surfaceId: "platform-7", x: 158, direction: -1, sprite: 5 },
+    { type: "shooting", surfaceId: "platform-2", x: 48, direction: 1, frames: [6, 10] },
+    { type: "shooting", surfaceId: "platform-10", x: 126, direction: -1, frames: [5, 7] },
+    { type: "shooting", surfaceId: "platform-30", x: 250, direction: 1, frames: [6, 10] }
   ];
   for (const spec of enemySpecs) {
     const surface = surfaces.find(item => item.id === spec.surfaceId);
@@ -190,21 +198,26 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     const element = document.createElement("div");
     element.className = "test-enemy";
     const enemyImg = document.createElement("img");
-    enemyImg.src = "assets/sprites/extracted/ContraSheet3/sprite_074.png";
+    enemyImg.src = spec.type === "patrol"
+      ? "assets/sprites/extracted/ContraSheet3/sprite_074.png"
+      : `assets/sprites/extracted/ContraSheet3/sprite_${String(spec.sprite || spec.frames[0]).padStart(3, "0")}.png`;
     enemyImg.alt = "";
     element.append(enemyImg);
     enemyLayer.append(element);
     enemies.push({
       element,
       image: enemyImg,
+      type: spec.type,
       x: spec.x,
-      min: spec.min,
-      max: spec.max,
+      min: spec.min ?? spec.x,
+      max: spec.max ?? spec.x,
       height: surface.height,
-      direction: enemies.length % 2 === 0 ? 1 : -1,
+      direction: spec.direction ?? (enemies.length % 2 === 0 ? 1 : -1),
       speed: 3.2,
+      frames: spec.frames || enemyFrames,
       frameClock: 0,
-      frameIndex: 0
+      frameIndex: 0,
+      alive: true
     });
   }
   const gravity = 1450;
@@ -343,7 +356,22 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       shot.y += shot.vy * dt;
       shot.element.style.left = `${shot.x - cameraX}px`;
       shot.element.style.top = `${shot.y}px`;
-      if (shot.x < -24 || shot.x > stageWidth + 24 || shot.y < -24 || shot.y > world.clientHeight + 24) {
+      // Pociski Billa trafiają przeciwników; trafiony żołnierz znika.
+      let hitEnemy = false;
+      for (const enemy of enemies) {
+        if (!enemy.alive) continue;
+        const enemyCenterX = enemy.x * 10 * stageScale;
+        const enemyFeetY = world.clientHeight - (groundBase() + enemy.height * stageScale);
+        const insideX = Math.abs(shot.x - enemyCenterX) <= 21;
+        const insideY = shot.y >= enemyFeetY - 56 && shot.y <= enemyFeetY + 2;
+        if (insideX && insideY) {
+          enemy.alive = false;
+          enemy.element.remove();
+          hitEnemy = true;
+          break;
+        }
+      }
+      if (hitEnemy || shot.x < -24 || shot.x > stageWidth + 24 || shot.y < -24 || shot.y > world.clientHeight + 24) {
         shot.element.remove();
         shots.splice(i, 1);
       }
@@ -352,19 +380,25 @@ export function startMovementTest({ playerCount = 1, onExit }) {
 
   function updateEnemies(dt) {
     for (const enemy of enemies) {
-      enemy.x += enemy.direction * enemy.speed * dt;
-      if (enemy.x >= enemy.max) {
-        enemy.x = enemy.max;
-        enemy.direction = -1;
-      } else if (enemy.x <= enemy.min) {
-        enemy.x = enemy.min;
-        enemy.direction = 1;
+      if (!enemy.alive) continue;
+      if (enemy.type === "patrol") {
+        enemy.x += enemy.direction * enemy.speed * dt;
+        if (enemy.x >= enemy.max) {
+          enemy.x = enemy.max;
+          enemy.direction = -1;
+        } else if (enemy.x <= enemy.min) {
+          enemy.x = enemy.min;
+          enemy.direction = 1;
+        }
       }
-      enemy.frameClock += dt;
-      const nextFrame = Math.floor(enemy.frameClock / 0.16) % enemyFrames.length;
-      if (nextFrame !== enemy.frameIndex) {
-        enemy.frameIndex = nextFrame;
-        enemy.image.src = `assets/sprites/extracted/ContraSheet3/sprite_${String(enemyFrames[nextFrame]).padStart(3, "0")}.png`;
+      if (enemy.type === "patrol" || enemy.type === "shooting") {
+        enemy.frameClock += dt;
+        const frames = enemy.frames;
+        const nextFrame = Math.floor(enemy.frameClock / (enemy.type === "shooting" ? 0.28 : 0.16)) % frames.length;
+        if (nextFrame !== enemy.frameIndex) {
+          enemy.frameIndex = nextFrame;
+          enemy.image.src = `assets/sprites/extracted/ContraSheet3/sprite_${String(frames[nextFrame]).padStart(3, "0")}.png`;
+        }
       }
       enemy.element.style.left = `${enemy.x * 10 * stageScale - cameraX - 22}px`;
       enemy.element.style.bottom = `${groundBase() + enemy.height * stageScale}px`;
