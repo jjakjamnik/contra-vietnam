@@ -56,7 +56,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   document.body.append(root);
 
   const world = root.querySelector(".test-world");
-  // Scale from the actual 2928x208 panorama. The main grass line sits
+  // Scale from the actual 4000x208 panorama. The main grass line sits
   // about 90 source pixels below the top edge.
   let stageScale = (world.clientHeight * 0.6) / STAGE_1_COLLISION.imageHeight;
   let stageWidth = STAGE_1_COLLISION.imageWidth * stageScale;
