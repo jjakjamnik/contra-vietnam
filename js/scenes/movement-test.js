@@ -332,9 +332,9 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       if (nextSurface && currentSurface && Math.abs(nextSurface.height - currentSurface.height) * stageScale <= 14 * stageScale) {
         x = nextX;
         y = nextSurface.height * stageScale;
-      } else if (nextSurface && currentSurface && nextSurface.height < currentSurface.height) {
-        // A lower platform can be reached by walking off the current edge.
-        // Keep Bill on the upper platform until his centre passes its end.
+      } else if (nextSurface && currentSurface) {
+        // A ledge at a different height is not an automatic step. Let Bill
+        // walk off the current platform edge, then enter the fall state.
         x = nextX;
         if ((moveDirection > 0 && nextX + 27 > currentSurface.end * stageScale) ||
             (moveDirection < 0 && nextX + 27 < currentSurface.start * stageScale)) {
@@ -345,7 +345,6 @@ export function startMovementTest({ playerCount = 1, onExit }) {
         x = nextX;
         beginPlatformFall();
       }
-      // A higher ledge is not an automatic step: jump onto it instead.
     } else if (moveDirection && !onGround) {
       x += moveDirection * speed * dt;
     }
