@@ -290,8 +290,8 @@ body {
 }
 .test-enemy {
   position:absolute;
-  width:44px;
-  height:56px;
+  width:58px;
+  height:70px;
   transform-origin:bottom center;
   image-rendering:pixelated;
 }
@@ -300,7 +300,7 @@ body {
   left:50%;
   bottom:0;
   width:auto;
-  height:54px;
+  height:68px;
   max-width:none;
   object-fit:contain;
   transform:translateX(-50%);
@@ -309,6 +309,18 @@ body {
 }
 .test-enemy.face-left img {
   transform:translateX(-50%) scaleX(-1);
+}
+.test-enemy-shot {
+  position:absolute;
+  z-index:4;
+  width:9px;
+  height:5px;
+  margin:0;
+  background:#ffd34e;
+  border:1px solid #8e3d19;
+  box-shadow:0 0 5px rgba(255,190,55,.8);
+  image-rendering:pixelated;
+  pointer-events:none;
 }
 
 
