@@ -515,3 +515,27 @@ body {
   font: bold 10px/1 monospace;
   white-space:nowrap;
 }
+
+/* Left-side vertical ruler: 0 m follows the main route baseline. */
+.test-height-ruler {
+  position:absolute; z-index:7; top:0; bottom:0; left:0; width:48px;
+  pointer-events:none; overflow:hidden;
+  background:linear-gradient(to right,rgba(18,20,18,.78),rgba(18,20,18,.28));
+  border-right:1px solid rgba(255,239,196,.65);
+}
+.test-height-mark { position:absolute; left:0; right:0; height:1px; transform:translateY(-50%); }
+.test-height-mark i {
+  position:absolute; right:0; top:0; width:9px; height:1px;
+  background:rgba(255,240,189,.75);
+}
+.test-height-mark.is-major i { width:17px; height:2px; background:#fff0bd; }
+.test-height-mark b {
+  position:absolute; right:22px; top:-7px; color:#fff4d5;
+  background:rgba(20,18,13,.82); padding:2px 3px; border-radius:2px;
+  font:bold 10px/1 monospace; white-space:nowrap; text-shadow:1px 1px 2px #000;
+}
+.test-height-mark.is-zero i {
+  width:48px; height:2px; background:#baffc9;
+  box-shadow:0 0 5px rgba(100,255,140,.7);
+}
+.test-height-mark.is-zero b { color:#baffc9; }
