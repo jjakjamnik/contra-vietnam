@@ -42,7 +42,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       <div class="lives-line"><strong class="life-icons" aria-label="3 życia"><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""></strong></div>
     </div>
     <div class="test-world">
-      <img class="test-stage-background" src="assets/stages/stage-1/stage-1-pustynna-burza.svg" alt="">
+      <img class="test-stage-background" src="assets/stages/stage-1-burza-preview.webp" alt="">
       <div class="test-collision-layer" aria-hidden="true"></div>
       <div class="test-ruler test-ruler-top" aria-hidden="true"></div>
       <div class="test-ruler test-ruler-bottom" aria-hidden="true"></div>
@@ -56,16 +56,16 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   document.body.append(root);
 
   const world = root.querySelector(".test-world");
-  // Scale the 4000x718 approved panorama; the main stone ledge aligns
-  // with the zero-height collision baseline.
-  let stageScale = (world.clientHeight * 0.6) / STAGE_1_COLLISION.imageHeight;
+  // Keep the original gameplay scale: collision coordinates and Bill retain
+  // the old 208px vertical reference. The taller preview is artwork only.
+  let stageScale = (world.clientHeight * 0.6) / 208;
   let stageWidth = STAGE_1_COLLISION.imageWidth * stageScale;
   const groundBase = () => world.clientHeight * 0.34;
   let cameraX = 0;
   const stageBackground = root.querySelector(".test-stage-background");
   stageBackground.style.width = `${stageWidth}px`;
-  stageBackground.style.height = `${world.clientHeight * 0.6}px`;
-  stageBackground.style.bottom = `${world.clientHeight * 0.12}px`
+  stageBackground.style.height = `${718 * stageScale}px`;
+  stageBackground.style.bottom = `${groundBase() - 278 * stageScale}px`
   const collisionLayer = root.querySelector(".test-collision-layer");
   const rulers = [...root.querySelectorAll(".test-ruler")];
   const heightRuler = root.querySelector(".test-height-ruler");
@@ -579,13 +579,13 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   }
   function keyup(event) { keys.delete(event.key.toLowerCase()); }
   function resize() {
-    const nextScale = (world.clientHeight * 0.6) / STAGE_1_COLLISION.imageHeight;
+    const nextScale = (world.clientHeight * 0.6) / 208;
     stageScale = nextScale;
     stageWidth = STAGE_1_COLLISION.imageWidth * nextScale;
     x = Math.max(0, Math.min(x, stageWidth - 54));
     stageBackground.style.width = `${stageWidth}px`;
-    stageBackground.style.height = `${world.clientHeight * 0.6}px`;
-    stageBackground.style.bottom = `${world.clientHeight * 0.12}px`
+    stageBackground.style.height = `${718 * stageScale}px`;
+    stageBackground.style.bottom = `${groundBase() - 278 * stageScale}px`
     drawCollisionMap();
     updateRuler();
     updateHeightRuler();
