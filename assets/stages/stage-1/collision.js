@@ -3,7 +3,7 @@
 // Platformy 1–30 (0–300 m) zachowane bez zmian; 43–48 tworzą płaską arenę bossa.
 export const STAGE_1_COLLISION = {
   imageWidth: 4000,
-  imageHeight: 718,
+  imageHeight: 208,
   surfaces: [
 { id: "platform-1", start: 0, end: 280, height: 0 },
 { id: "platform-2", start: 360, end: 800, height: 0 },
