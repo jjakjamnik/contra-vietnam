@@ -638,3 +638,27 @@ body {
 .briefing-stage strong{animation:briefing-blink .8s steps(2,end) infinite}
 @keyframes briefing-blink{50%{visibility:hidden}}
 @media(max-width:520px){.briefing-player,.briefing-hi,.briefing-stage{font-size:clamp(7px,2.2vw,10px)}.briefing-top{left:5%;right:5%}}
+
+
+/* Approved Stage 1 preview: black surround and subtle contact shadows. */
+.movement-test,
+.test-world { background:#000 !important; }
+.test-stage-background {
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+}
+.test-player::after,
+.test-enemy::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  left:50%;
+  bottom:-2px;
+  width:34px;
+  height:8px;
+  transform:translateX(-50%);
+  border-radius:50%;
+  background:radial-gradient(ellipse,rgba(0,0,0,.62) 0%,rgba(0,0,0,.34) 48%,rgba(0,0,0,0) 78%);
+  pointer-events:none;
+}
+.test-enemy::after { width:31px; height:7px; }
