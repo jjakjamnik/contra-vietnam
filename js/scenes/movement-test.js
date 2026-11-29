@@ -34,6 +34,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   const root = document.createElement("main");
   root.className = "movement-test";
   root.innerHTML = `
+    <svg aria-hidden="true" width="0" height="0" style="position:absolute"><filter id="stage-sharpen-150" x="-10%" y="-10%" width="120%" height="120%"><feConvolveMatrix order="3" kernelMatrix="0 -0.25 0 -0.25 2 -0.25 0 -0.25 0" edgeMode="duplicate"/></filter></svg>
     <header class="test-hud">
       <div>CONTRA VIETNAM</div>
     </header>
@@ -70,8 +71,10 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     const sourceHeight = stageBackground.naturalHeight || 200;
     stageBackground.style.width = `${sourceWidth * stageScale}px`;
     stageBackground.style.height = `${sourceHeight * stageScale}px`;
-    // Put the lower edge near the main route baseline for the first visual test.
-    stageBackground.style.bottom = `${groundBase()}px`;
+    // Lower the panorama substantially in the game window so the terrain sits lower.
+    stageBackground.style.bottom = `${groundBase() - 50 * stageScale}px`;
+    // Apply a moderate 150% unsharp-style convolution to bring out pixel edges.
+    stageBackground.style.filter = "url(#stage-sharpen-150)";
   }
   if (stageBackground.complete && stageBackground.naturalWidth) sizeStageArtwork();
   else stageBackground.addEventListener("load", sizeStageArtwork, { once: true });
