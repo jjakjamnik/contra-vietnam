@@ -47,6 +47,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       <div class="test-ruler test-ruler-top" aria-hidden="true"></div>
       <div class="test-ruler test-ruler-bottom" aria-hidden="true"></div>
       <div class="test-height-ruler" aria-hidden="true"></div>
+      <div class="test-pause-overlay" hidden>PAUZA<br><small>P — WZNÓW</small></div>
       <div class="test-player"><img alt="Bohater Contra"></div>
     </div>
     <footer class="test-footer">MAPOWANIE SPRITE’ÓW BILLA · ${playerCount} GRACZ</footer>
@@ -111,11 +112,11 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   }
   updateHeightRuler();
   const surfaces = STAGE_0_COLLISION.surfaces;
-  let collisionDebug = false;
+  let mappingMode = false;
 
   function drawCollisionMap() {
     collisionLayer.replaceChildren();
-    collisionLayer.classList.toggle("is-visible", collisionDebug);
+    collisionLayer.classList.toggle("is-visible", mappingMode);
     for (const surface of surfaces) {
       const line = document.createElement("div");
       line.className = "test-collision-line";
@@ -151,7 +152,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     spriteCache.set(n, cached);
     if (cached.decode) cached.decode().catch(() => {});
   }
-  let x = Math.max(30, world.clientWidth * 0.18);
+  const startX = Math.max(30, world.clientWidth * 0.18);
+  let x = startX;
   const startingSurface = surfaces.find(surface => x + 27 >= surface.start * stageScale && x + 27 <= surface.end * stageScale);
   let y = (startingSurface?.height || 0) * stageScale; // start on the first platform
   let vy = 0; // positive means upward
@@ -165,6 +167,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   let jumpClock = 0;
   let fireClock = 0;
   let running = true;
+  let paused = false;
+  const pauseOverlay = root.querySelector(".test-pause-overlay");
   const keys = new Set();
   const shots = [];
   const gravity = 1450;
@@ -285,6 +289,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
 
   function tick(time) {
     if (!running) return;
+    if (paused) { last = time; requestAnimationFrame(tick); return; }
     const dt = Math.min((time - last) / 1000 || 0, 0.033);
     last = time;
     const firing = keys.has("z");
@@ -345,6 +350,20 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       }
     }
 
+    // Below -5 m, reset this test run. Life deduction will be connected
+    // when the real life system is implemented.
+    if (y < -5 / METERS_PER_SOURCE_PIXEL * stageScale) {
+      x = startX;
+      y = surfaces[0].height * stageScale;
+      vy = 0;
+      onGround = true;
+      crouching = false;
+      cameraX = 0;
+      shots.forEach(shot => shot.element.remove());
+      shots.length = 0;
+      fireClock = 0;
+    }
+
     if (firing) {
       fireClock -= dt;
       if (fireClock <= 0) {
@@ -372,13 +391,24 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     const key = event.key.toLowerCase();
     if (["arrowleft","arrowright","arrowdown","arrowup"," "].includes(key)) event.preventDefault();
     if (key === "escape") { cleanup(); onExit?.(); return; }
+    if (key === "p" && !event.repeat) {
+      paused = !paused;
+      pauseOverlay.hidden = !paused;
+      if (paused) keys.clear();
+      last = 0;
+      return;
+    }
     // Jump is deliberately on Space only; Up/W are reserved for aiming while shooting.
     if (key === " " && onGround && !crouching) {
       vy = -jumpVelocity;
       jumpClock = 0;
       onGround = false;
     }
-    if (key === "u") { collisionDebug = !collisionDebug; drawCollisionMap(); }
+    if (key === "u" && !event.repeat) {
+      mappingMode = !mappingMode;
+      root.classList.toggle("is-mapping-mode", mappingMode);
+      drawCollisionMap();
+    }
     keys.add(key);
     if (key === "arrowleft") facing = -1;
     if (key === "arrowright") facing = 1;
