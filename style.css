@@ -415,3 +415,43 @@ body {
   image-rendering:pixelated;
   image-rendering:crisp-edges;
 }
+
+
+/* Subtle world-coordinate ruler: 20 m markers, 10 source px = 1 game metre. */
+.test-ruler {
+  position:absolute;
+  z-index:2;
+  left:0;
+  right:0;
+  bottom:7px;
+  height:25px;
+  pointer-events:none;
+  border-bottom:1px solid rgba(255,239,196,.22);
+  overflow:hidden;
+}
+.test-ruler-mark {
+  position:absolute;
+  left:0;
+  bottom:0;
+  height:25px;
+  width:1px;
+  opacity:.62;
+}
+.test-ruler-mark i {
+  position:absolute;
+  left:0;
+  bottom:0;
+  width:1px;
+  height:11px;
+  background:rgba(255,239,196,.55);
+}
+.test-ruler-mark b {
+  position:absolute;
+  left:4px;
+  bottom:12px;
+  color:rgba(255,245,215,.68);
+  font:9px/1 monospace;
+  font-weight:normal;
+  white-space:nowrap;
+  text-shadow:1px 1px 2px #382719;
+}
