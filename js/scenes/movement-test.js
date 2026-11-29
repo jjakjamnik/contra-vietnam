@@ -46,6 +46,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       <div class="test-collision-layer" aria-hidden="true"></div>
       <div class="test-ruler test-ruler-top" aria-hidden="true"></div>
       <div class="test-ruler test-ruler-bottom" aria-hidden="true"></div>
+      <div class="test-height-ruler" aria-hidden="true"></div>
       <div class="test-player"><img alt="Bohater Contra"></div>
     </div>
     <footer class="test-footer">MAPOWANIE SPRITE’ÓW BILLA · ${playerCount} GRACZ</footer>
@@ -65,7 +66,24 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   stageBackground.style.bottom = `${world.clientHeight * 0.2}px`;
   const collisionLayer = root.querySelector(".test-collision-layer");
   const rulers = [...root.querySelectorAll(".test-ruler")];
+  const heightRuler = root.querySelector(".test-height-ruler");
   const METERS_PER_SOURCE_PIXEL = 0.1; // umowne: 10 px grafiki = 1 m gry
+  const heightRulerMarks = [];
+  // 0 m is the main route baseline; positive heights go upward.
+  for (let meters = -10; meters <= 10; meters += 1) {
+    const mark = document.createElement("span");
+    mark.className = "test-height-mark" + (meters % 5 === 0 ? " is-major" : "") + (meters === 0 ? " is-zero" : "");
+    mark.innerHTML = "<i></i>" + (meters % 5 === 0 ? "<b>" + meters + " m</b>" : "");
+    heightRuler.append(mark);
+    heightRulerMarks.push({ element: mark, meters });
+  }
+  function updateHeightRuler() {
+    for (const mark of heightRulerMarks) {
+      const screenY = world.clientHeight - (groundBase() + mark.meters / METERS_PER_SOURCE_PIXEL * stageScale);
+      mark.element.style.top = screenY + "px";
+      mark.element.style.display = screenY < -8 || screenY > world.clientHeight + 8 ? "none" : "block";
+    }
+  }
   const rulerMarks = [];
   const totalMeters = Math.floor(STAGE_0_COLLISION.imageWidth * METERS_PER_SOURCE_PIXEL);
   // One tick per metre. The top ruler projects vertical guide lines down through
@@ -374,6 +392,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     stageBackground.style.bottom = `${world.clientHeight * 0.2}px`;
     drawCollisionMap();
     updateRuler();
+    updateHeightRuler();
   }
   function cleanup() {
     running = false;
