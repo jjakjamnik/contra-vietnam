@@ -316,8 +316,17 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       if (nextSurface && currentSurface && Math.abs(nextSurface.height - currentSurface.height) * stageScale <= 14 * stageScale) {
         x = nextX;
         y = nextSurface.height * stageScale;
+      } else if (nextSurface && currentSurface && nextSurface.height < currentSurface.height) {
+        // A lower platform can be reached by walking off the current edge.
+        // Keep Bill on the upper platform until his centre passes its end.
+        x = nextX;
+        if ((moveDirection > 0 && nextX + 27 > currentSurface.end * stageScale) ||
+            (moveDirection < 0 && nextX + 27 < currentSurface.start * stageScale)) {
+          onGround = false;
+          vy = 0;
+        }
       } else if (!nextSurface) {
-        // Walking beyond the edge is allowed, but gravity takes over immediately.
+        // Walking beyond the final edge lets gravity take over immediately.
         x = nextX;
         onGround = false;
         vy = 0;
