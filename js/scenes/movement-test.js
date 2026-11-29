@@ -42,7 +42,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       <div class="lives-line"><strong class="life-icons" aria-label="3 życia"><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""></strong></div>
     </div>
     <div class="test-world">
-      <img class="test-stage-background" src="assets/stages/stage-0-desert-3.jpg" alt="">
+      <img class="test-stage-background" src="assets/stages/stage-0-desert-5.jpg" alt="">
       <div class="test-collision-layer" aria-hidden="true"></div>
       <div class="test-ruler" aria-hidden="true"></div>
       <div class="test-player"><img alt="Bohater Contra"></div>
