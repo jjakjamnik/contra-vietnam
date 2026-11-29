@@ -64,8 +64,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   let cameraX = 0;
   const stageBackground = root.querySelector(".test-stage-background");
   stageBackground.style.width = `${stageWidth}px`;
-  stageBackground.style.height = `${718 * stageScale}px`;
-  stageBackground.style.bottom = `${groundBase() - 278 * stageScale}px`
+  stageBackground.style.height = `${240 * stageScale}px`;
+  stageBackground.style.bottom = `${groundBase() - 150 * stageScale}px`
   const collisionLayer = root.querySelector(".test-collision-layer");
   const rulers = [...root.querySelectorAll(".test-ruler")];
   const heightRuler = root.querySelector(".test-height-ruler");
@@ -584,8 +584,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     stageWidth = STAGE_1_COLLISION.imageWidth * nextScale;
     x = Math.max(0, Math.min(x, stageWidth - 54));
     stageBackground.style.width = `${stageWidth}px`;
-    stageBackground.style.height = `${718 * stageScale}px`;
-    stageBackground.style.bottom = `${groundBase() - 278 * stageScale}px`
+    stageBackground.style.height = `${240 * stageScale}px`;
+    stageBackground.style.bottom = `${groundBase() - 150 * stageScale}px`
     drawCollisionMap();
     updateRuler();
     updateHeightRuler();
