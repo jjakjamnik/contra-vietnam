@@ -178,29 +178,20 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   const enemyLayer = root.querySelector(".test-enemies");
   const enemyFrames = [74, 75, 76, 77];
   const enemies = [];
-  // Czterech patrolujących żołnierzy oraz sześciu nowych:
-  // trzech stojących i trzech prowadzących ogień (bez własnych pocisków).
-  const enemySpecs = [
-    { type: "patrol", surfaceId: "platform-1", min: 3, max: 25, x: 15 },
-    { type: "patrol", surfaceId: "platform-2", min: 39, max: 77, x: 58 },
-    { type: "patrol", surfaceId: "platform-3", min: 91, max: 119, x: 105 },
-    { type: "patrol", surfaceId: "platform-7", min: 153, max: 197, x: 175 },
-    { type: "standing", surfaceId: "platform-1", x: 27, direction: -1, sprite: 5 },
-    { type: "standing", surfaceId: "platform-2", x: 72, direction: 1, sprite: 6 },
-    { type: "standing", surfaceId: "platform-7", x: 158, direction: -1, sprite: 5 },
-    { type: "shooting", surfaceId: "platform-2", x: 48, direction: 1, frames: [6, 10] },
-    { type: "shooting", surfaceId: "platform-10", x: 126, direction: -1, frames: [5, 7] },
-    { type: "shooting", surfaceId: "platform-30", x: 250, direction: 1, frames: [6, 10] }
-  ];
+  const enemyShots = [];
+  // Jeden nieruchomy żołnierz co 30 metrów, od 15 m do 285 m.
+  // Wybieramy powierzchnię najbliższą głównej wysokości trasy.
+  const enemySpecs = Array.from({ length: 10 }, (_, index) => {
+    const x = 15 + index * 30;
+    const candidates = surfaces.filter(surface => x >= surface.start && x <= surface.end);
+    const surface = candidates.sort((a, b) => Math.abs(a.height) - Math.abs(b.height))[0];
+    return surface ? { type: "shooting", x, height: surface.height, direction: 1 } : null;
+  }).filter(Boolean);
   for (const spec of enemySpecs) {
-    const surface = surfaces.find(item => item.id === spec.surfaceId);
-    if (!surface) continue;
     const element = document.createElement("div");
     element.className = "test-enemy";
     const enemyImg = document.createElement("img");
-    enemyImg.src = spec.type === "patrol"
-      ? "assets/sprites/extracted/ContraSheet3/sprite_074.png"
-      : `assets/sprites/extracted/ContraSheet3/sprite_${String(spec.sprite || spec.frames[0]).padStart(3, "0")}.png`;
+    enemyImg.src = "assets/sprites/extracted/ContraSheet3/sprite_006.png";
     enemyImg.alt = "";
     element.append(enemyImg);
     enemyLayer.append(element);
@@ -209,14 +200,11 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       image: enemyImg,
       type: spec.type,
       x: spec.x,
-      min: spec.min ?? spec.x,
-      max: spec.max ?? spec.x,
-      height: surface.height,
-      direction: spec.direction ?? (enemies.length % 2 === 0 ? 1 : -1),
-      speed: 3.2,
-      frames: spec.frames || enemyFrames,
+      height: spec.height,
+      direction: spec.direction,
       frameClock: 0,
       frameIndex: 0,
+      fireClock: 0.4 + (enemies.length % 4) * 0.3,
       alive: true
     });
   }
@@ -381,28 +369,38 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   function updateEnemies(dt) {
     for (const enemy of enemies) {
       if (!enemy.alive) continue;
-      if (enemy.type === "patrol") {
-        enemy.x += enemy.direction * enemy.speed * dt;
-        if (enemy.x >= enemy.max) {
-          enemy.x = enemy.max;
-          enemy.direction = -1;
-        } else if (enemy.x <= enemy.min) {
-          enemy.x = enemy.min;
-          enemy.direction = 1;
-        }
+      // Żołnierze stoją w miejscu, ale cały czas obracają się w stronę Billa.
+      const playerCenter = (x + 27) / (10 * stageScale);
+      enemy.direction = playerCenter < enemy.x ? -1 : 1;
+      const frames = enemy.direction < 0 ? [5, 7] : [6, 10];
+      enemy.frameClock += dt;
+      const nextFrame = Math.floor(enemy.frameClock / 0.24) % frames.length;
+      if (nextFrame !== enemy.frameIndex) {
+        enemy.frameIndex = nextFrame;
+        enemy.image.src = `assets/sprites/extracted/ContraSheet3/sprite_${String(frames[nextFrame]).padStart(3, "0")}.png`;
       }
-      if (enemy.type === "patrol" || enemy.type === "shooting") {
-        enemy.frameClock += dt;
-        const frames = enemy.frames;
-        const nextFrame = Math.floor(enemy.frameClock / (enemy.type === "shooting" ? 0.28 : 0.16)) % frames.length;
-        if (nextFrame !== enemy.frameIndex) {
-          enemy.frameIndex = nextFrame;
-          enemy.image.src = `assets/sprites/extracted/ContraSheet3/sprite_${String(frames[nextFrame]).padStart(3, "0")}.png`;
-        }
-      }
-      enemy.element.style.left = `${enemy.x * 10 * stageScale - cameraX - 22}px`;
+      enemy.element.style.left = `${enemy.x * 10 * stageScale - cameraX - 27}px`;
       enemy.element.style.bottom = `${groundBase() + enemy.height * stageScale}px`;
-      enemy.element.classList.toggle("face-left", enemy.type === "patrol" && enemy.direction < 0);
+      enemy.fireClock -= dt;
+      if (enemy.fireClock <= 0) {
+        const bullet = document.createElement("span");
+        bullet.className = "test-enemy-shot";
+        const bulletX = enemy.x * 10 * stageScale + enemy.direction * 17 * stageScale;
+        const bulletY = world.clientHeight - (groundBase() + enemy.height * stageScale + 36 * stageScale);
+        world.append(bullet);
+        enemyShots.push({ element: bullet, x: bulletX, y: bulletY, vx: enemy.direction * 250 * stageScale });
+        enemy.fireClock = 1.65 + (enemy.x % 3) * 0.12;
+      }
+    }
+    for (let i = enemyShots.length - 1; i >= 0; i--) {
+      const shot = enemyShots[i];
+      shot.x += shot.vx * dt;
+      shot.element.style.left = `${shot.x - cameraX}px`;
+      shot.element.style.top = `${shot.y}px`;
+      if (shot.x < cameraX - 30 || shot.x > cameraX + world.clientWidth + 30) {
+        shot.element.remove();
+        enemyShots.splice(i, 1);
+      }
     }
   }
 
@@ -571,6 +569,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     window.removeEventListener("keyup", keyup);
     window.removeEventListener("resize", resize);
     shots.forEach(shot => shot.element.remove());
+    enemyShots.forEach(shot => shot.element.remove());
     enemies.forEach(enemy => enemy.element.remove());
     root.remove();
   }
