@@ -1,4 +1,4 @@
-import { STAGE_0_COLLISION } from "../../assets/stages/stage-0/collision.js";
+import { STAGE_1_COLLISION } from "../../assets/stages/stage-1/collision.js";
 
 // Confirmed Bill sprite map from the user's visual catalog review (ContraSheet1).
 const SPRITE = (n) => `assets/sprites/extracted/sprite_${String(n).padStart(3, "0")}.png`;
@@ -42,7 +42,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       <div class="lives-line"><strong class="life-icons" aria-label="3 życia"><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""></strong></div>
     </div>
     <div class="test-world">
-      <img class="test-stage-background" src="assets/stages/stage-0-desert-5.jpg" alt="">
+      <img class="test-stage-background" src="assets/stages/stage-1/stage-1-pustynna-burza.jpg" alt="">
       <div class="test-collision-layer" aria-hidden="true"></div>
       <div class="test-ruler test-ruler-top" aria-hidden="true"></div>
       <div class="test-ruler test-ruler-bottom" aria-hidden="true"></div>
@@ -57,8 +57,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   const world = root.querySelector(".test-world");
   // Scale from the actual 2928x208 panorama. The main grass line sits
   // about 90 source pixels below the top edge.
-  let stageScale = (world.clientHeight * 0.6) / STAGE_0_COLLISION.imageHeight;
-  let stageWidth = STAGE_0_COLLISION.imageWidth * stageScale;
+  let stageScale = (world.clientHeight * 0.6) / STAGE_1_COLLISION.imageHeight;
+  let stageWidth = STAGE_1_COLLISION.imageWidth * stageScale;
   const groundBase = () => world.clientHeight * 0.34;
   let cameraX = 0;
   const stageBackground = root.querySelector(".test-stage-background");
@@ -86,7 +86,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     }
   }
   const rulerMarks = [];
-  const totalMeters = Math.floor(STAGE_0_COLLISION.imageWidth * METERS_PER_SOURCE_PIXEL);
+  const totalMeters = Math.floor(STAGE_1_COLLISION.imageWidth * METERS_PER_SOURCE_PIXEL);
   // One tick per metre. The top ruler projects vertical guide lines down through
   // the playfield, making X coordinates easy to transfer to the map.
   for (let meters = 0; meters <= totalMeters; meters += 1) {
@@ -111,7 +111,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     }
   }
   updateHeightRuler();
-  const surfaces = STAGE_0_COLLISION.surfaces;
+  const surfaces = STAGE_1_COLLISION.surfaces;
   let mappingMode = false;
 
   function drawCollisionMap() {
@@ -434,9 +434,9 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   }
   function keyup(event) { keys.delete(event.key.toLowerCase()); }
   function resize() {
-    const nextScale = (world.clientHeight * 0.6) / STAGE_0_COLLISION.imageHeight;
+    const nextScale = (world.clientHeight * 0.6) / STAGE_1_COLLISION.imageHeight;
     stageScale = nextScale;
-    stageWidth = STAGE_0_COLLISION.imageWidth * nextScale;
+    stageWidth = STAGE_1_COLLISION.imageWidth * nextScale;
     x = Math.max(0, Math.min(x, stageWidth - 54));
     stageBackground.style.width = `${stageWidth}px`;
     stageBackground.style.height = `${world.clientHeight * 0.6}px`;
