@@ -322,6 +322,9 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     }
 
     cameraX = Math.max(0, Math.min(stageWidth - world.clientWidth, x - world.clientWidth * 0.38));
+    // Collision geometry belongs to the stage world, not the screen.
+    // Scroll it by exactly the same camera offset as the background and ruler.
+    collisionLayer.style.transform = `translateX(${-cameraX}px)`;
     player.style.left = `${x - cameraX}px`;
     player.style.bottom = `${groundBase() + y}px`;
     stageBackground.style.left = `${-cameraX}px`;
