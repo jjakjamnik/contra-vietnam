@@ -56,8 +56,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   document.body.append(root);
 
   const world = root.querySelector(".test-world");
-  // Scale from the actual 4000x208 panorama. The main grass line sits
-  // about 90 source pixels below the top edge.
+  // Scale the 4000x718 approved panorama; the main stone ledge aligns
+  // with the zero-height collision baseline.
   let stageScale = (world.clientHeight * 0.6) / STAGE_1_COLLISION.imageHeight;
   let stageWidth = STAGE_1_COLLISION.imageWidth * stageScale;
   const groundBase = () => world.clientHeight * 0.34;
@@ -65,7 +65,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   const stageBackground = root.querySelector(".test-stage-background");
   stageBackground.style.width = `${stageWidth}px`;
   stageBackground.style.height = `${world.clientHeight * 0.6}px`;
-  stageBackground.style.bottom = `${world.clientHeight * 0.2}px`;
+  stageBackground.style.bottom = `${world.clientHeight * 0.12}px`
   const collisionLayer = root.querySelector(".test-collision-layer");
   const rulers = [...root.querySelectorAll(".test-ruler")];
   const heightRuler = root.querySelector(".test-height-ruler");
@@ -585,7 +585,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     x = Math.max(0, Math.min(x, stageWidth - 54));
     stageBackground.style.width = `${stageWidth}px`;
     stageBackground.style.height = `${world.clientHeight * 0.6}px`;
-    stageBackground.style.bottom = `${world.clientHeight * 0.2}px`;
+    stageBackground.style.bottom = `${world.clientHeight * 0.12}px`
     drawCollisionMap();
     updateRuler();
     updateHeightRuler();
