@@ -152,7 +152,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     if (cached.decode) cached.decode().catch(() => {});
   }
   let x = Math.max(30, world.clientWidth * 0.18);
-  let y = 0; // height above the bottom floor
+  const startingSurface = surfaces.find(surface => x + 27 >= surface.start * stageScale && x + 27 <= surface.end * stageScale);
+  let y = (startingSurface?.height || 0) * stageScale; // start on the first platform
   let vy = 0; // positive means upward
   let facing = 1;
   let onGround = true;
