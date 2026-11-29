@@ -402,7 +402,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       }
       enemy.element.style.left = `${enemy.x * 10 * stageScale - cameraX - 22}px`;
       enemy.element.style.bottom = `${groundBase() + enemy.height * stageScale}px`;
-      enemy.element.classList.toggle("face-left", enemy.direction < 0);
+      enemy.element.classList.toggle("face-left", enemy.type === "patrol" && enemy.direction < 0);
     }
   }
 
