@@ -42,7 +42,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       <div class="lives-line"><strong class="life-icons" aria-label="3 życia"><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""></strong></div>
     </div>
     <div class="test-world">
-      <img class="test-stage-background" src="assets/stages/stage-1/stage-1-pustynna-burza.jpg" alt="">
+      <img class="test-stage-background" src="assets/stages/stage-1/stage-1-pustynna-burza.svg" alt="">
       <div class="test-collision-layer" aria-hidden="true"></div>
       <div class="test-ruler test-ruler-top" aria-hidden="true"></div>
       <div class="test-ruler test-ruler-bottom" aria-hidden="true"></div>
