@@ -39,7 +39,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     </header>
     <div class="game-scoreboard" aria-label="Wynik i życia">
       <div class="score-line"><span>1UP</span><strong>000000</strong></div>
-      <div class="lives-line"><span>ŻYCIA</span><strong class="life-icons" aria-label="3 życia"><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""></strong></div>
+      <div class="lives-line"><strong class="life-icons" aria-label="3 życia"><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""></strong></div>
     </div>
     <div class="test-world">
       <img class="test-stage-background" src="assets/stages/stage-0-desert-2.jpg" alt="">
@@ -60,7 +60,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   const stageBackground = root.querySelector(".test-stage-background");
   stageBackground.style.width = `${stageWidth}px`;
   stageBackground.style.height = `${world.clientHeight * 0.6}px`;
-  stageBackground.style.bottom = "0px";
+  stageBackground.style.bottom = `${world.clientHeight * 0.2}px`;
   const collisionLayer = root.querySelector(".test-collision-layer");
   const surfaces = STAGE_0_COLLISION.surfaces;
   let collisionDebug = false;
