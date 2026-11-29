@@ -665,3 +665,22 @@ body {
 
 .test-player img,
 .test-enemy img { z-index:1; }
+
+
+/* Stage 1 approved panorama: render the real WEBP directly, not through SVG. */
+.test-stage-background {
+  position:absolute;
+  z-index:0;
+  display:block;
+  left:0;
+  max-width:none;
+  object-fit:fill;
+  margin:0;
+  padding:0;
+  border:0;
+  pointer-events:none;
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+}
+.test-collision-layer { z-index:2; }
+.test-player, .test-enemies { z-index:3; }
