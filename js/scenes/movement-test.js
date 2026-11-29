@@ -177,6 +177,15 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   const shotSpeed = 560;
   const fireInterval = 0.14;
 
+  // Every platform edge uses the same fall transition. Resetting the animation
+  // clock is important: otherwise Bill can begin the fall on a random run frame.
+  function beginPlatformFall() {
+    onGround = false;
+    vy = 0;
+    walkClock = 0;
+    crouching = false;
+  }
+
   function setSpriteNumber(n) {
     const src = spriteCache.get(n)?.src || SPRITE(n);
     if (img.getAttribute("src") !== src) img.src = src;
@@ -322,14 +331,12 @@ export function startMovementTest({ playerCount = 1, onExit }) {
         x = nextX;
         if ((moveDirection > 0 && nextX + 27 > currentSurface.end * stageScale) ||
             (moveDirection < 0 && nextX + 27 < currentSurface.start * stageScale)) {
-          onGround = false;
-          vy = 0;
+          beginPlatformFall();
         }
       } else if (!nextSurface) {
-        // Walking beyond the final edge lets gravity take over immediately.
+        // Walking beyond any unsupported edge uses the exact same fall animation.
         x = nextX;
-        onGround = false;
-        vy = 0;
+        beginPlatformFall();
       }
       // A higher ledge is not an automatic step: jump onto it instead.
     } else if (moveDirection && !onGround) {
