@@ -163,6 +163,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   let moveDirection = 0;
   let last = 0;
   let walkClock = 0;
+  let airborneKind = "jump";
   let previousMoveDirection = 0;
   let jumpClock = 0;
   let fireClock = 0;
@@ -183,6 +184,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     // Every walk-off edge enters the same animated airborne state.
     // Reset the animation clock so the fall always starts on the first frame.
     onGround = false;
+    airborneKind = "fall";
     vy = 0;
     walkClock = 0;
     crouching = false;
@@ -219,9 +221,10 @@ export function startMovementTest({ playerCount = 1, onExit }) {
 
   function updateSprite(dt, firing, aim) {
     if (!onGround) {
-      // The confirmed jump sprite cycle also supplies the continuous airborne/fall animation.
-      // It runs for jumps and for every platform fall, including drops to lower ledges.
-      animateFrames(SPRITES.jump[facing < 0 ? "left" : "right"], dt, 0.11);
+      // Reuse the confirmed airborne sprite cycle; restart it on every jump/fall transition.
+      // Falls are slightly slower so the descent reads clearly as a fall.
+      const airborneFrames = SPRITES.jump[facing < 0 ? "left" : "right"];
+      animateFrames(airborneFrames, dt, airborneKind === "fall" ? 0.14 : 0.11);
     } else if (crouching) {
       setSpriteNumber(SPRITES.crouch[facing < 0 ? "left" : "right"]);
     } else if (aim.pose === "up") {
@@ -375,7 +378,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
 
     // At -8 m and below Bill reaches the death boundary. For now, reset the test run;
     // life deduction will be connected when the real life system is implemented.
-    if (y <= -8 / METERS_PER_SOURCE_PIXEL * stageScale) {
+    if (y < -8 / METERS_PER_SOURCE_PIXEL * stageScale) {
       x = startX;
       y = surfaces[0].height * stageScale;
       vy = 0;
@@ -425,6 +428,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     if (key === " " && onGround && !crouching) {
       vy = -jumpVelocity;
       jumpClock = 0;
+      walkClock = 0;
+      airborneKind = "jump";
       onGround = false;
     }
     if (key === "u" && !event.repeat) {
