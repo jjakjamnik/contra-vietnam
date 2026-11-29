@@ -164,6 +164,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   let last = 0;
   let walkClock = 0;
   let airborneKind = "jump";
+  // Platforma, z której Bill właśnie zeskakuje w dół — pomijamy ją przy lądowaniu.
+  let dropThroughSurface = null;
   let previousMoveDirection = 0;
   let jumpClock = 0;
   let fireClock = 0;
@@ -186,6 +188,18 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     onGround = false;
     airborneKind = "fall";
     vy = 0;
+    walkClock = 0;
+    crouching = false;
+  }
+
+  function dropFromPlatform() {
+    if (!onGround) return;
+    const currentSurface = surfaceAt(x + 27);
+    if (!currentSurface) return;
+    dropThroughSurface = currentSurface;
+    onGround = false;
+    airborneKind = "fall";
+    vy = -120;
     walkClock = 0;
     crouching = false;
   }
@@ -354,10 +368,14 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       const previousY = y;
       vy -= gravity * dt;
       y += vy * dt;
+      if (dropThroughSurface && y < dropThroughSurface.height * stageScale - 2 * stageScale) {
+        dropThroughSurface = null;
+      }
       if (vy <= 0) {
         const feetLeft = x + 7;
         const feetRight = x + 47;
         for (const surface of surfaces) {
+          if (dropThroughSurface && surface.id === dropThroughSurface.id) continue;
           const left = surface.start * stageScale;
           const right = surface.end * stageScale;
           const surfaceY = surface.height * stageScale;
@@ -382,6 +400,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       y = surfaces[0].height * stageScale;
       vy = 0;
       onGround = true;
+      dropThroughSurface = null;
       crouching = false;
       cameraX = 0;
       shots.forEach(shot => shot.element.remove());
@@ -423,8 +442,13 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       last = 0;
       return;
     }
-    // Jump is deliberately on Space only; Up/W are reserved for aiming while shooting.
-    if (key === " " && onGround && !crouching) {
+    // Space + Down drops through the current platform; Space alone jumps.
+    if ((key === " " || key === "arrowdown" || key === "s") &&
+        (keys.has(" ") || key === " ") &&
+        (keys.has("arrowdown") || keys.has("s") || key === "arrowdown" || key === "s") &&
+        onGround && !event.repeat) {
+      dropFromPlatform();
+    } else if (key === " " && onGround && !crouching) {
       vy = -jumpVelocity;
       jumpClock = 0;
       walkClock = 0;
