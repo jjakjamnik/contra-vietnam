@@ -9,6 +9,7 @@ const musicLabel = document.querySelector(".setting-label");
 let selected = 0;
 let controlsOpen = false;
 let musicEnabled = false;
+let briefingTimer = null;
 
 function select(index) {
   selected = Math.max(0, Math.min(choices.length - 1, index));
@@ -34,12 +35,40 @@ function toggleMusic() {
   musicLabel.textContent = `MUZYKA: ${musicEnabled ? "ON" : "OFF"}`;
   musicToggle.setAttribute("aria-pressed", String(musicEnabled));
 }
+function showLevelBriefing(playerCount, onComplete) {
+  const briefing = document.createElement("main");
+  briefing.className = "level-briefing";
+  briefing.setAttribute("aria-label", "Informacje przed planszą");
+  const playerColumns = playerCount === 2
+    ? `<div class="briefing-player"><b>1P</b><span>ŻYCIA&nbsp; 3</span></div>
+       <div class="briefing-player"><b>2P</b><span>ŻYCIA&nbsp; 3</span></div>`
+    : `<div class="briefing-player"><b>1P</b><span>ŻYCIA&nbsp; 3</span></div>`;
+  briefing.innerHTML = `
+    <div class="briefing-top">
+      ${playerColumns}
+    </div>
+    <div class="briefing-hi"><b>HI</b><span>000000</span></div>
+    <div class="briefing-stage">
+      <span>STAGE 1</span>
+      <strong>PUSTYNNA BURZA</strong>
+    </div>
+  `;
+  document.body.append(briefing);
+  briefingTimer = window.setTimeout(() => {
+    briefing.remove();
+    briefingTimer = null;
+    onComplete();
+  }, 3000);
+}
+
 function startGame(playerCount) {
   titleScreen.hidden = true;
-  startMovementTest({ playerCount, onExit: () => {
-    titleScreen.hidden = false;
-    select(0);
-  }});
+  showLevelBriefing(playerCount, () => {
+    startMovementTest({ playerCount, onExit: () => {
+      titleScreen.hidden = false;
+      select(0);
+    }});
+  });
 }
 
 choices.forEach((button, index) => {
