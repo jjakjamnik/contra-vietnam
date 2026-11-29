@@ -44,7 +44,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     <div class="test-world">
       <img class="test-stage-background" src="assets/stages/stage-0-desert-5.jpg" alt="">
       <div class="test-collision-layer" aria-hidden="true"></div>
-      <div class="test-ruler" aria-hidden="true"></div>
+      <div class="test-ruler test-ruler-top" aria-hidden="true"></div>
+      <div class="test-ruler test-ruler-bottom" aria-hidden="true"></div>
       <div class="test-player"><img alt="Bohater Contra"></div>
     </div>
     <footer class="test-footer">MAPOWANIE SPRITE’ÓW BILLA · ${playerCount} GRACZ</footer>
@@ -63,22 +64,28 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   stageBackground.style.height = `${world.clientHeight * 0.6}px`;
   stageBackground.style.bottom = `${world.clientHeight * 0.2}px`;
   const collisionLayer = root.querySelector(".test-collision-layer");
-  const ruler = root.querySelector(".test-ruler");
+  const rulers = [...root.querySelectorAll(".test-ruler")];
   const METERS_PER_SOURCE_PIXEL = 0.1; // umowne: 10 px grafiki = 1 m gry
-  const RULER_INTERVAL_METERS = 20;
   const rulerMarks = [];
-  for (let meters = 0; meters <= STAGE_0_COLLISION.imageWidth * METERS_PER_SOURCE_PIXEL; meters += RULER_INTERVAL_METERS) {
+  const totalMeters = Math.floor(STAGE_0_COLLISION.imageWidth * METERS_PER_SOURCE_PIXEL);
+  // One small tick for every metre; every twentieth metre gets a taller,
+  // labelled major tick. Both rulers share the same world coordinates.
+  for (let meters = 0; meters <= totalMeters; meters += 1) {
+    const major = meters % 20 === 0;
     const mark = document.createElement("span");
-    mark.className = "test-ruler-mark";
-    mark.innerHTML = `<i></i><b>${meters} m</b>`;
-    ruler.append(mark);
-    rulerMarks.push({ element: mark, sourceX: meters / METERS_PER_SOURCE_PIXEL });
+    mark.className = `test-ruler-mark${major ? " is-major" : ""}`;
+    if (major) mark.innerHTML = `<i></i><b>${meters} m</b>`;
+    else mark.innerHTML = "<i></i>";
+    for (const rulerElement of rulers) rulerElement.append(mark.cloneNode(true));
+    rulerMarks.push({ elements: rulers.map(rulerElement => rulerElement.lastElementChild), sourceX: meters / METERS_PER_SOURCE_PIXEL });
   }
   function updateRuler() {
     for (const mark of rulerMarks) {
       const screenX = mark.sourceX * stageScale - cameraX;
-      mark.element.style.transform = `translateX(${screenX}px)`;
-      mark.element.style.display = screenX < -30 || screenX > world.clientWidth + 30 ? "none" : "block";
+      for (const element of mark.elements) {
+        element.style.transform = `translateX(${screenX}px)`;
+        element.style.display = screenX < -30 || screenX > world.clientWidth + 30 ? "none" : "block";
+      }
     }
   }
   const surfaces = STAGE_0_COLLISION.surfaces;
