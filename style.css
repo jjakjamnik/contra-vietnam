@@ -470,3 +470,48 @@ body {
   white-space:nowrap;
   text-shadow:1px 1px 2px #000;
 }
+
+
+/* Mapping mode: the upper ruler projects metre guides through the whole stage.
+   Minor metres stay subtle; each 20 m marker is stronger and labelled. */
+.test-ruler-top {
+  height:100%;
+  border-top:1px solid rgba(255,239,196,.8);
+  background:linear-gradient(to bottom,rgba(18,20,18,.24),transparent 16%);
+}
+.test-ruler-guide {
+  height:100%;
+}
+.test-ruler-guide i {
+  height:100%;
+  width:1px;
+  background:rgba(255,240,189,.13);
+  box-shadow:none;
+}
+.test-ruler-guide.is-major i {
+  width:2px;
+  background:rgba(255,240,189,.38);
+  box-shadow:0 0 4px rgba(255,220,140,.22);
+}
+.test-ruler-guide b {
+  top:7px;
+  left:5px;
+  z-index:1;
+  font-size:11px;
+}
+.test-ruler-tick { height:36px; }
+.test-ruler-tick i { height:10px; }
+.test-ruler-tick.is-major i { height:25px; }
+.test-collision-number {
+  position:absolute;
+  left:50%;
+  bottom:5px;
+  transform:translate(-50%,100%);
+  padding:3px 4px;
+  color:#07150b;
+  background:#baffc9;
+  border:1px solid #073b1a;
+  border-radius:2px;
+  font: bold 10px/1 monospace;
+  white-space:nowrap;
+}
