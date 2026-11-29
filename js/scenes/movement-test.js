@@ -109,6 +109,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       }
     }
   }
+  updateHeightRuler();
   const surfaces = STAGE_0_COLLISION.surfaces;
   let collisionDebug = false;
 
