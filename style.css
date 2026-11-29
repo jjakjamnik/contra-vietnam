@@ -539,3 +539,45 @@ body {
   box-shadow:0 0 5px rgba(100,255,140,.7);
 }
 .test-height-mark.is-zero b { color:#baffc9; }
+
+
+/* Mapping mode is enabled with U: rulers, metre grid and collision platforms
+   appear together and stay out of the way during normal play. */
+.movement-test .test-ruler,
+.movement-test .test-height-ruler { display:none; }
+.movement-test.is-mapping-mode .test-ruler,
+.movement-test.is-mapping-mode .test-height-ruler { display:block; }
+.movement-test.is-mapping-mode .test-ruler-guide i {
+  background:rgba(255,240,189,.28);
+}
+.movement-test.is-mapping-mode .test-ruler-guide.is-major i {
+  background:rgba(255,240,189,.62);
+  box-shadow:0 0 5px rgba(255,220,140,.35);
+}
+.movement-test.is-mapping-mode .test-height-mark i {
+  background:rgba(255,240,189,.95);
+}
+.movement-test.is-mapping-mode .test-height-mark.is-major i {
+  background:#fff0bd;
+  box-shadow:0 0 4px rgba(255,220,140,.45);
+}
+.test-pause-overlay {
+  position:absolute;
+  z-index:12;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:18px;
+  color:#fff0bd;
+  background:rgba(0,0,0,.72);
+  text-align:center;
+  font:clamp(20px,4vw,42px)/1.4 "Press Start 2P",monospace;
+  text-shadow:3px 3px #64113b;
+}
+.test-pause-overlay[hidden] { display:none !important; }
+.test-pause-overlay small {
+  color:#d5d5d5;
+  font:clamp(9px,1.3vw,14px)/1.5 "Press Start 2P",monospace;
+}
