@@ -8,10 +8,10 @@ export const STAGE_0_COLLISION = {
     { id: "west-wall-top", start: 0, end: 378, height: 0 },
     { id: "lower-ledge-west", start: 354, end: 489, height: -39 },
 
+    // Bridge deck is walkable although it was not outlined on the collision reference.
+    // Its deck connects the two main-route sections at the same playable height.
+    { id: "bridge-deck", start: 890, end: 1125, height: 0 },
     { id: "approach-to-bridge", start: 552, end: 953, height: 0 },
-    // The bridge deck is intentionally walkable even though it is not outlined
-    // in the user's collision reference. It sits above the lower ground route.
-    { id: "bridge-deck", start: 890, end: 1105, height: 39 },
 
     { id: "main-route-east-of-bridge", start: 1125, end: 1471, height: 0 },
     { id: "lower-ledge-east-1", start: 1178, end: 1286, height: -49 },
