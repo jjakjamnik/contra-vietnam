@@ -180,6 +180,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   // Every platform edge uses the same fall transition. Resetting the animation
   // clock is important: otherwise Bill can begin the fall on a random run frame.
   function beginPlatformFall() {
+    // Every walk-off edge enters the same animated airborne state.
+    // Reset the animation clock so the fall always starts on the first frame.
     onGround = false;
     vy = 0;
     walkClock = 0;
@@ -217,6 +219,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
 
   function updateSprite(dt, firing, aim) {
     if (!onGround) {
+      // The confirmed jump sprite cycle also supplies the continuous airborne/fall animation.
+      // It runs for jumps and for every platform fall, including drops to lower ledges.
       animateFrames(SPRITES.jump[facing < 0 ? "left" : "right"], dt, 0.11);
     } else if (crouching) {
       setSpriteNumber(SPRITES.crouch[facing < 0 ? "left" : "right"]);
