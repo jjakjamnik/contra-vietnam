@@ -435,7 +435,6 @@ body {
 .test-ruler-bottom {
   bottom:0;
   border-bottom:1px solid rgba(255,239,196,.8);
-  transform:scaleY(-1);
 }
 .test-ruler-mark {
   position:absolute;
