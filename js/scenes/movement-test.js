@@ -368,9 +368,6 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       const previousY = y;
       vy -= gravity * dt;
       y += vy * dt;
-      if (dropThroughSurface && y < dropThroughSurface.height * stageScale - 2 * stageScale) {
-        dropThroughSurface = null;
-      }
       if (vy <= 0) {
         const feetLeft = x + 7;
         const feetRight = x + 47;
@@ -387,6 +384,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
             y = surfaceY;
             vy = 0;
             onGround = true;
+            dropThroughSurface = null;
             break;
           }
         }
