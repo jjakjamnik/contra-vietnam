@@ -42,7 +42,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       <div class="lives-line"><strong class="life-icons" aria-label="3 życia"><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""></strong></div>
     </div>
     <div class="test-world">
-      <img class="test-stage-background" src="assets/stages/stage-1-burza-preview.webp" alt="">
+      <img class="test-stage-background" src="assets/stages/PLANSZA%20BIG.png" alt="">
       <div class="test-collision-layer" aria-hidden="true"></div>
       <div class="test-ruler test-ruler-top" aria-hidden="true"></div>
       <div class="test-ruler test-ruler-bottom" aria-hidden="true"></div>
@@ -63,16 +63,15 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   const groundBase = () => world.clientHeight * 0.34;
   let cameraX = 0;
   const stageBackground = root.querySelector(".test-stage-background");
-  // Show the preview at its intrinsic 2120×742 proportions; scale only
-  // with the game's world scale, never stretch it to the 400 m collision map.
+  // Temporary test: display PLANSZA BIG at its natural proportions.
+  // Its dimensions come from the loaded PNG; no forced stretching/cropping.
   function sizeStageArtwork() {
-    const sourceWidth = stageBackground.naturalWidth || 2120;
-    const sourceHeight = stageBackground.naturalHeight || 742;
+    const sourceWidth = stageBackground.naturalWidth || STAGE_1_COLLISION.imageWidth;
+    const sourceHeight = stageBackground.naturalHeight || 200;
     stageBackground.style.width = `${sourceWidth * stageScale}px`;
     stageBackground.style.height = `${sourceHeight * stageScale}px`;
-    // Align the main upper rock ledge (about 430 px from the source top)
-    // with the zero-height route baseline.
-    stageBackground.style.bottom = `${groundBase() - (sourceHeight - 430) * stageScale}px`;
+    // Put the lower edge near the main route baseline for the first visual test.
+    stageBackground.style.bottom = `${groundBase()}px`;
   }
   if (stageBackground.complete && stageBackground.naturalWidth) sizeStageArtwork();
   else stageBackground.addEventListener("load", sizeStageArtwork, { once: true });
