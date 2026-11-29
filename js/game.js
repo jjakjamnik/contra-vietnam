@@ -4,8 +4,11 @@ const choices = [...document.querySelectorAll(".choice[data-action]")];
 const titleScreen = document.querySelector(".title-screen");
 const controlsScreen = document.querySelector(".controls-screen");
 const backButton = document.querySelector(".controls-back");
+const musicToggle = document.querySelector(".setting-toggle");
+const musicLabel = document.querySelector(".setting-label");
 let selected = 0;
 let controlsOpen = false;
+let musicEnabled = false;
 
 function select(index) {
   selected = Math.max(0, Math.min(choices.length - 1, index));
@@ -26,6 +29,11 @@ function closeControls() {
   controlsScreen.hidden = true;
   select(2);
 }
+function toggleMusic() {
+  musicEnabled = !musicEnabled;
+  musicLabel.textContent = `MUZYKA: ${musicEnabled ? "ON" : "OFF"}`;
+  musicToggle.setAttribute("aria-pressed", String(musicEnabled));
+}
 function startGame(playerCount) {
   titleScreen.hidden = true;
   startMovementTest({ playerCount, onExit: () => {
@@ -43,6 +51,7 @@ choices.forEach((button, index) => {
   });
 });
 backButton.addEventListener("click", closeControls);
+musicToggle.addEventListener("click", toggleMusic);
 
 window.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
@@ -51,6 +60,8 @@ window.addEventListener("keydown", (event) => {
     if (key === "escape" || key === "backspace") {
       event.preventDefault();
       closeControls();
+    } else if (key === "m") {
+      toggleMusic();
     }
     return;
   }
