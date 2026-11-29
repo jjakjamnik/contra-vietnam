@@ -1,11 +1,11 @@
-// Collision surfaces traced against stage-0-desert-2.jpg (2928x208).
+// Collision surfaces traced against stage-0-desert-3.jpg (source-image coordinates).
 // Coordinates use source-image pixels. height is relative to the main grass line:
 // positive = higher ledge, negative = lower ledge.
 export const STAGE_0_COLLISION = {
   imageWidth: 2928,
   imageHeight: 208,
   surfaces: [
-    { id: "grass-left", start: 0, end: 520, height: 0 },
+    { id: "grass-left", start: 0, end: 780, height: 0 },
     { id: "grass-after-bridge", start: 780, end: 1338, height: 0 },
     { id: "lower-ledge-1", start: 1342, end: 1523, height: -19 },
     { id: "grass-middle", start: 1525, end: 1810, height: 0 },
