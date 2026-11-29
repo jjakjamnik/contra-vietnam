@@ -651,7 +651,7 @@ body {
 .test-enemy::after {
   content:"";
   position:absolute;
-  z-index:-1;
+  z-index:0;
   left:50%;
   bottom:-2px;
   width:34px;
@@ -662,3 +662,6 @@ body {
   pointer-events:none;
 }
 .test-enemy::after { width:31px; height:7px; }
+
+.test-player img,
+.test-enemy img { z-index:1; }
