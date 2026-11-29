@@ -281,6 +281,36 @@ body {
 }
 .test-player { z-index:3; }
 
+/* Ordinary enemy soldiers: patrol the authored platforms without firing. */
+.test-enemies {
+  position:absolute;
+  inset:0;
+  z-index:3;
+  pointer-events:none;
+}
+.test-enemy {
+  position:absolute;
+  width:44px;
+  height:56px;
+  transform-origin:bottom center;
+  image-rendering:pixelated;
+}
+.test-enemy img {
+  position:absolute;
+  left:50%;
+  bottom:0;
+  width:auto;
+  height:54px;
+  max-width:none;
+  object-fit:contain;
+  transform:translateX(-50%);
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+}
+.test-enemy.face-left img {
+  transform:translateX(-50%) scaleX(-1);
+}
+
 
 /* Stage 0: the authored 3400x240 panorama is kept at its native aspect ratio.
    Its CSS height follows the playfield, and the camera scrolls across it. */
