@@ -59,7 +59,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   const world = root.querySelector(".test-world");
   // Scale the new 384px-tall panorama to the playfield instead of using
   // the previous 208px artwork reference (which made this panorama oversized).
-  let stageScale = (world.clientHeight * 0.75) / 384;
+  const STAGE_ZOOM = 2.5;
+  let stageScale = (world.clientHeight * 0.75 * STAGE_ZOOM) / 384;
   let stageWidth = 4914 * stageScale;
   const groundBase = () => world.clientHeight * 0.34;
   let cameraX = 0;
@@ -612,7 +613,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     if (document.hidden) clearHeldKeys();
   }
   function resize() {
-    const nextScale = (world.clientHeight * 0.75) / 384;
+    const nextScale = (world.clientHeight * 0.75 * STAGE_ZOOM) / 384;
     stageScale = nextScale;
     stageWidth = 4914 * nextScale;
     x = Math.max(0, Math.min(x, stageWidth - 54));
