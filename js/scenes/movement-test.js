@@ -43,7 +43,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       <div class="lives-line"><strong class="life-icons" aria-label="3 życia"><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""><img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt=""></strong></div>
     </div>
     <div class="test-world">
-      <img class="test-stage-background" src="assets/stages/PLANSZA%20BIG.png" alt="">
+      <img class="test-stage-background test-stage-part-1" src="assets/stages/plansza1-1.jpeg" alt=""><img class="test-stage-background test-stage-part-2" src="assets/stages/plansza1-2.jpeg" alt="">
       <div class="test-collision-layer" aria-hidden="true"></div>
       <div class="test-ruler test-ruler-top" aria-hidden="true"></div>
       <div class="test-ruler test-ruler-bottom" aria-hidden="true"></div>
@@ -60,24 +60,34 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   // Keep the original gameplay scale: collision coordinates and Bill retain
   // the old 208px vertical reference. The taller preview is artwork only.
   let stageScale = (world.clientHeight * 0.6) / 208;
-  let stageWidth = STAGE_1_COLLISION.imageWidth * stageScale;
+  let stageWidth = 4914 * stageScale;
   const groundBase = () => world.clientHeight * 0.34;
   let cameraX = 0;
-  const stageBackground = root.querySelector(".test-stage-background");
-  // Temporary test: display PLANSZA BIG at its natural proportions.
-  // Its dimensions come from the loaded PNG; no forced stretching/cropping.
+  const stageBackground = root.querySelector(".test-stage-part-1");
+  const stageBackground2 = root.querySelector(".test-stage-part-2");
+  // Preview both new panorama halves side by side at natural proportions.
+  // Collision data is deliberately untouched during this visual-fit pass.
   function sizeStageArtwork() {
-    const sourceWidth = stageBackground.naturalWidth || STAGE_1_COLLISION.imageWidth;
-    const sourceHeight = stageBackground.naturalHeight || 200;
-    stageBackground.style.width = `${sourceWidth * stageScale}px`;
-    stageBackground.style.height = `${sourceHeight * stageScale}px`;
-    // Lower the panorama substantially in the game window so the terrain sits lower.
-    stageBackground.style.bottom = `${groundBase() - 50 * stageScale}px`;
-    // Apply a moderate 150% unsharp-style convolution to bring out pixel edges.
-    stageBackground.style.filter = "url(#stage-sharpen-150)";
+    const firstWidth = stageBackground.naturalWidth || 2457;
+    const secondWidth = stageBackground2.naturalWidth || 2457;
+    stageWidth = (firstWidth + secondWidth) * stageScale;
+    for (const part of [stageBackground, stageBackground2]) {
+      part.style.width = `${part.naturalWidth * stageScale}px`;
+      part.style.height = `${part.naturalHeight * stageScale}px`;
+      part.style.bottom = `${groundBase() - 50 * stageScale}px`;
+      part.style.filter = "url(#stage-sharpen-150)";
+    }
+    stageBackground2.style.left = `${firstWidth * stageScale}px`;
+    x = Math.max(0, Math.min(x, stageWidth - 54));
   }
-  if (stageBackground.complete && stageBackground.naturalWidth) sizeStageArtwork();
-  else stageBackground.addEventListener("load", sizeStageArtwork, { once: true });
+  const onArtworkLoaded = () => {
+    if (stageBackground.complete && stageBackground.naturalWidth && stageBackground2.complete && stageBackground2.naturalWidth) sizeStageArtwork();
+  };
+  if (stageBackground.complete && stageBackground.naturalWidth && stageBackground2.complete && stageBackground2.naturalWidth) sizeStageArtwork();
+  else {
+    stageBackground.addEventListener("load", onArtworkLoaded);
+    stageBackground2.addEventListener("load", onArtworkLoaded);
+  }
   const collisionLayer = root.querySelector(".test-collision-layer");
   const rulers = [...root.querySelectorAll(".test-ruler")];
   const heightRuler = root.querySelector(".test-height-ruler");
@@ -99,7 +109,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     }
   }
   const rulerMarks = [];
-  const totalMeters = Math.floor(STAGE_1_COLLISION.imageWidth * METERS_PER_SOURCE_PIXEL);
+  const totalMeters = Math.floor(4914 * METERS_PER_SOURCE_PIXEL);
   // One tick per metre. The top ruler projects vertical guide lines down through
   // the playfield, making X coordinates easy to transfer to the map.
   for (let meters = 0; meters <= totalMeters; meters += 1) {
@@ -549,6 +559,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     player.style.left = `${x - cameraX}px`;
     player.style.bottom = `${groundBase() + y}px`;
     stageBackground.style.left = `${-cameraX}px`;
+    stageBackground2.style.left = `${stageBackground2.naturalWidth * stageScale - cameraX}px`;
     updateRuler();
     updateShots(dt);
     updateEnemies(dt);
@@ -593,7 +604,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   function resize() {
     const nextScale = (world.clientHeight * 0.6) / 208;
     stageScale = nextScale;
-    stageWidth = STAGE_1_COLLISION.imageWidth * nextScale;
+    stageWidth = 4914 * nextScale;
     x = Math.max(0, Math.min(x, stageWidth - 54));
     sizeStageArtwork();
     drawCollisionMap();
