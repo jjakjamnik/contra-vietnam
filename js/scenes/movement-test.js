@@ -60,6 +60,9 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   // Scale the new 384px-tall panorama to the playfield instead of using
   // the previous 208px artwork reference (which made this panorama oversized).
   const STAGE_ZOOM = 1.6;
+  // Połówki panoramy mają około 200 px wspólnego fragmentu przy wieży.
+  // Nakładamy je na siebie, zamiast doklejać drugi obraz za pierwszym.
+  const STAGE_OVERLAP_SOURCE_PIXELS = 200;
   let stageScale = (world.clientHeight * 0.75 * STAGE_ZOOM) / 384;
   let stageWidth = 4914 * stageScale;
   const groundBase = () => world.clientHeight * 0.34;
@@ -71,14 +74,14 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   function sizeStageArtwork() {
     const firstWidth = stageBackground.naturalWidth || 2457;
     const secondWidth = stageBackground2.naturalWidth || 2457;
-    stageWidth = (firstWidth + secondWidth) * stageScale;
+    stageWidth = (firstWidth + secondWidth - STAGE_OVERLAP_SOURCE_PIXELS) * stageScale;
     for (const part of [stageBackground, stageBackground2]) {
       part.style.width = `${part.naturalWidth * stageScale}px`;
       part.style.height = `${part.naturalHeight * stageScale}px`;
       part.style.bottom = `${groundBase() - 50 * stageScale - 30}px`;
       part.style.filter = "url(#stage-sharpen-150)";
     }
-    stageBackground2.style.left = `${firstWidth * stageScale}px`;
+    stageBackground2.style.left = `${(firstWidth - STAGE_OVERLAP_SOURCE_PIXELS) * stageScale}px`;
   }
   const onArtworkLoaded = () => {
     if (stageBackground.complete && stageBackground.naturalWidth && stageBackground2.complete && stageBackground2.naturalWidth) sizeStageArtwork();
@@ -117,7 +120,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   }
   buildHeightRuler();
   const rulerMarks = [];
-  const totalMeters = Math.floor(4914 / HORIZONTAL_SOURCE_PIXELS_PER_METER);
+  const totalMeters = Math.floor((4914 - STAGE_OVERLAP_SOURCE_PIXELS) / HORIZONTAL_SOURCE_PIXELS_PER_METER);
   // One tick per metre. The top ruler projects vertical guide lines down through
   // the playfield, making X coordinates easy to transfer to the map.
   for (let meters = 0; meters <= totalMeters; meters += 1) {
@@ -608,7 +611,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     player.style.left = `${x - cameraX}px`;
     player.style.bottom = `${groundBase() + y}px`;
     stageBackground.style.left = `${-cameraX}px`;
-    stageBackground2.style.left = `${stageBackground2.naturalWidth * stageScale - cameraX}px`;
+    stageBackground2.style.left = `${(stageBackground.naturalWidth - STAGE_OVERLAP_SOURCE_PIXELS) * stageScale - cameraX}px`;
     updateRuler();
     updateShots(dt);
     updateEnemies(dt);
@@ -665,7 +668,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     const nextScale = (world.clientHeight * 0.75 * STAGE_ZOOM) / 384;
     stageScale = nextScale;
     buildHeightRuler();
-    stageWidth = 4914 * nextScale;
+    stageWidth = (4914 - STAGE_OVERLAP_SOURCE_PIXELS) * nextScale;
     x = Math.max(0, Math.min(x, stageWidth - 54));
     sizeStageArtwork();
     drawCollisionMap();
