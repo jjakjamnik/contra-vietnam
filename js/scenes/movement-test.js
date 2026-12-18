@@ -196,7 +196,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     if (cached.decode) cached.decode().catch(() => {});
   }
   const startX = 8 * HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale;
-  const startY = -1 * VERTICAL_PIXELS_PER_METER;
+  const startY = -0.5 * VERTICAL_PIXELS_PER_METER;
   let x = startX;
   const startingSurface = surfaces.find(surface => (x + 27) / (HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale) >= surface.start && (x + 27) / (HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale) <= surface.end);
   let y = startY; // Bill starts at 8 m horizontally and -1 m vertically
@@ -503,6 +503,18 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       previousMoveDirection = moveDirection;
     }
     if (moveDirection) facing = moveDirection;
+    // Keep Bill's feet locked to the collision surface while grounded.
+    // This also prevents a visual/collision offset from accumulating between frames.
+    if (onGround) {
+      const support = surfaceAt(x + 27);
+      if (support) {
+        const supportMeterX = (x + 27) / (HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale);
+        y = surfaceHeightAt(support, supportMeterX) * VERTICAL_PIXELS_PER_METER;
+      } else {
+        beginPlatformFall();
+      }
+    }
+
     if (moveDirection && onGround) {
       const nextX = Math.max(0, Math.min(stageWidth - 54, x + moveDirection * speed * dt));
       const currentSurface = surfaceAt(x + 27);
