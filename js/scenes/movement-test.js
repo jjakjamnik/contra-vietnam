@@ -199,11 +199,11 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     spriteCache.set(n, cached);
     if (cached.decode) cached.decode().catch(() => {});
   }
-  const startX = 8 * HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale;
+  const startX = 12 * HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale;
   const startY = -0.5 * VERTICAL_PIXELS_PER_METER;
   let x = startX;
   const startingSurface = surfaces.find(surface => (x + 27) / (HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale) >= surface.start && (x + 27) / (HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale) <= surface.end);
-  let y = startY; // Bill starts at 8 m horizontally and -1 m vertically
+  let y = startY; // Bill starts at approximately 12 m horizontally
   let vy = 0; // positive means upward
   let facing = 1;
   let onGround = true;
@@ -269,18 +269,31 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     airborneKind = "jump";
   }
   renderLives();
-  // Żołnierze co około 25–30 m. Dobieramy różne wysokości z platform,
-  // które rzeczywiście przebiegają pod daną pozycją.
-  const enemyPositions = [15, 42, 69, 96, 127, 154, 181, 205, 240, 270, 295];
-  const preferredEnemyHeights = [0, 40, -40, 80, 0, -40, 60, 40, 100, -40, -40];
-  const enemySpecs = enemyPositions.map((x, index) => {
-    const meterX = x;
-    const candidates = surfaces.filter(surface => meterX >= surface.start && meterX <= surface.end);
-    const preferredHeight = preferredEnemyHeights[index];
-    const surface = candidates.sort((a, b) =>
-      Math.abs(surfaceHeightAt(a, meterX) - preferredHeight) - Math.abs(surfaceHeightAt(b, meterX) - preferredHeight)
-    )[0];
-    return surface ? { type: "shooting", x, height: surfaceHeightAt(surface, meterX), direction: 1 } : null;
+  // Stałe pozycje przeciwników: przypisane do wskazanych przez użytkownika platform.
+  // Gdy użytkownik podał tylko numer platformy, ustawiamy żołnierza mniej więcej pośrodku.
+  const enemyPlacements = [
+    { platform: 2, x: 52 },
+    { platform: 12, x: 97.25 },
+    { platform: 9, x: 100 },
+    { platform: 8, x: 124 },
+    { platform: 10, x: 150 },
+    { platform: 16, x: 202 },
+    { platform: 24, x: 240 },
+    { platform: 29, x: 295 },
+    { platform: 22, x: 320 },
+    { platform: 27, x: 344 },
+    { platform: 31, x: 344 },
+    { platform: 27, x: 411 },
+    { platform: 33, x: 436 },
+    { platform: 37, x: 427 }
+  ];
+  const enemySpecs = enemyPlacements.map(({ platform, x }) => {
+    const surface = surfaces.find(item => item.id === `platform-${platform}`);
+    if (!surface || x < surface.start || x > surface.end) {
+      console.warn(`Nieprawidłowa pozycja przeciwnika na platformie ${platform} przy ${x} m`);
+      return null;
+    }
+    return { type: "shooting", x, height: surfaceHeightAt(surface, x), direction: 1 };
   }).filter(Boolean);
   for (const spec of enemySpecs) {
     const element = document.createElement("div");
