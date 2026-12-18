@@ -245,7 +245,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     });
   }
   const gravity = 1450;
-  const jumpVelocity = -620;
+  const jumpVelocity = -650; // ok. 10% wyższy skok przy niezmienionej grawitacji
   const speed = 190;
   const shotSpeed = 560;
   const fireInterval = 0.14;
