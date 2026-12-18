@@ -503,6 +503,9 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       previousMoveDirection = moveDirection;
     }
     if (moveDirection) facing = moveDirection;
+    // Zachowujemy poprzednią pozycję X, aby wykrywać lądowanie na skosie
+    // również wtedy, gdy wysokość platformy zmienia się między klatkami.
+    const previousCenterX = x + 27;
     // Keep Bill's feet locked to the collision surface while grounded.
     // This also prevents a visual/collision offset from accumulating between frames.
     if (onGround) {
@@ -556,8 +559,13 @@ export function startMovementTest({ playerCount = 1, onExit }) {
           const centerX = x + 27;
           const centerOnSurface = centerX >= left && centerX <= right;
           const centerMeterX = centerX / (HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale);
+          const previousMeterX = Math.max(surface.start, Math.min(surface.end,
+            previousCenterX / (HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale)));
+          const previousSurfaceY = surfaceHeightAt(surface, previousMeterX) * VERTICAL_PIXELS_PER_METER;
           const surfaceY = surfaceHeightAt(surface, centerMeterX) * VERTICAL_PIXELS_PER_METER;
-          if (centerOnSurface && previousY >= surfaceY && y <= surfaceY) {
+          // Na pochyłej platformie wysokość pod Billem zmienia się wraz z ruchem.
+          // Porównujemy więc poprzednią i bieżącą wysokość skosu, nie jedną stałą wartość.
+          if (centerOnSurface && previousY >= previousSurfaceY && y <= surfaceY) {
             y = surfaceY;
             vy = 0;
             onGround = true;
