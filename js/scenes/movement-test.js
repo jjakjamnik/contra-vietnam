@@ -268,6 +268,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     walkClock = 0;
     airborneKind = "jump";
   }
+  renderLives();
   // Żołnierze co około 25–30 m. Dobieramy różne wysokości z platform,
   // które rzeczywiście przebiegają pod daną pozycją.
   const enemyPositions = [15, 42, 69, 96, 127, 154, 181, 205, 240, 270, 295];
