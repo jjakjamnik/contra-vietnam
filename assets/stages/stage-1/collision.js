@@ -36,13 +36,14 @@ export const STAGE_1_COLLISION = {
     { id: "platform-30", start: 319, end: 328, height: 1.5 },
     { id: "platform-31", start: 326, end: 419, height: 2.2 },
     { id: "platform-32", start: 398, end: 404, height: 5 },
-    { id: "platform-33", start: 409, end: 442, height: 4 },
+    { id: "platform-33", start: 407, end: 442, height: 4.25 },
     { id: "platform-34", start: 420, end: 433, height: 0 },
     { id: "platform-35", start: 433, end: 469, height: -1 },
     { id: "platform-36", start: 430, end: 443, height: 2.2 },
     { id: "platform-37", start: 420, end: 433, height: -2.3 },
-    { id: "platform-38", start: 462.5, end: 471, height: 2 },
+    { id: "platform-38", start: 462.5, end: 471, height: 1.5 },
     { id: "platform-40", start: 140, end: 144, height: 1 },
-    { id: "platform-41", start: 407.5, end: 409, height: 1 }
+    { id: "platform-41", start: 407.5, end: 409, height: 1 },
+    { id: "platform-42", start: 299, end: 303, height: 0.95 }
   ]
 };
