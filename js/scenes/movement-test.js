@@ -169,7 +169,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     // Where a lower/upper ledge overlaps the main route, keep Bill on the
     // surface whose height is closest to his current feet position.
     return candidates.sort((a, b) =>
-      Math.abs(a.height * stageScale - y) - Math.abs(b.height * stageScale - y)
+      Math.abs(a.height * VERTICAL_PIXELS_PER_METER - y) - Math.abs(b.height * VERTICAL_PIXELS_PER_METER - y)
     )[0] || null;
   }
 
@@ -495,7 +495,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       const nextSurface = surfaceAt(nextX + 27);
       if (nextSurface && currentSurface && Math.abs(nextSurface.height - currentSurface.height) * stageScale <= 14 * stageScale) {
         x = nextX;
-        y = nextSurface.height * stageScale;
+        y = nextSurface.height * VERTICAL_PIXELS_PER_METER;
       } else if (nextSurface && currentSurface) {
         // A ledge at a different height is not an automatic step. Let Bill
         // walk off the current platform edge, then enter the fall state.
