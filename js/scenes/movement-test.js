@@ -156,16 +156,16 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       number.className = "test-collision-number";
       number.textContent = String(surfaces.indexOf(surface) + 1);
       line.append(number);
-      line.style.left = `${surface.start * stageScale}px`;
-      line.style.width = `${(surface.end - surface.start) * stageScale}px`;
+      line.style.left = `${surface.start * HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale}px`;
+      line.style.width = `${(surface.end - surface.start) * HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale}px`;
       line.style.bottom = `${groundBase() + surface.height * VERTICAL_PIXELS_PER_METER}px`;
       collisionLayer.append(line);
     }
   }
 
   function surfaceAt(worldX) {
-    const imageX = worldX / stageScale;
-    const candidates = surfaces.filter(surface => imageX >= surface.start && imageX <= surface.end);
+    const meterX = worldX / (HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale);
+    const candidates = surfaces.filter(surface => meterX >= surface.start && meterX <= surface.end);
     // Where a lower/upper ledge overlaps the main route, keep Bill on the
     // surface whose height is closest to his current feet position.
     return candidates.sort((a, b) =>
@@ -185,7 +185,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   }
   const startX = Math.max(30, world.clientWidth * 0.18);
   let x = startX;
-  const startingSurface = surfaces.find(surface => x + 27 >= surface.start * stageScale && x + 27 <= surface.end * stageScale);
+  const startingSurface = surfaces.find(surface => (x + 27) / (HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale) >= surface.start && (x + 27) / (HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale) <= surface.end);
   let y = (startingSurface?.height || 0) * stageScale; // start on the first platform
   let vy = 0; // positive means upward
   let facing = 1;
@@ -214,8 +214,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   const enemyPositions = [15, 42, 69, 96, 127, 154, 181, 205, 240, 270, 295];
   const preferredEnemyHeights = [0, 40, -40, 80, 0, -40, 60, 40, 100, -40, -40];
   const enemySpecs = enemyPositions.map((x, index) => {
-    const sourceX = x * 10;
-    const candidates = surfaces.filter(surface => sourceX >= surface.start && sourceX <= surface.end);
+    const meterX = x;
+    const candidates = surfaces.filter(surface => meterX >= surface.start && meterX <= surface.end);
     const preferredHeight = preferredEnemyHeights[index];
     const surface = candidates.sort((a, b) =>
       Math.abs(a.height - preferredHeight) - Math.abs(b.height - preferredHeight)
@@ -499,8 +499,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
         // A ledge at a different height is not an automatic step. Let Bill
         // walk off the current platform edge, then enter the fall state.
         x = nextX;
-        if ((moveDirection > 0 && nextX + 27 > currentSurface.end * stageScale) ||
-            (moveDirection < 0 && nextX + 27 < currentSurface.start * stageScale)) {
+        if ((moveDirection > 0 && nextX + 27 > currentSurface.end * HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale) ||
+            (moveDirection < 0 && nextX + 27 < currentSurface.start * HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale)) {
           beginPlatformFall();
         }
       } else if (!nextSurface) {
@@ -522,8 +522,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
         const feetRight = x + 47;
         for (const surface of surfaces) {
           if (dropThroughSurface && surface.id === dropThroughSurface.id) continue;
-          const left = surface.start * stageScale;
-          const right = surface.end * stageScale;
+          const left = surface.start * HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale;
+          const right = surface.end * HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale;
           const surfaceY = surface.height * stageScale;
           // Bill must have crossed onto the platform with his centre.
           // Feet overlap alone can snap him back onto the ledge he just left.
