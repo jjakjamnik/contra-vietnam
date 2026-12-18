@@ -8,7 +8,11 @@ const musicToggle = document.querySelector(".setting-toggle");
 const musicLabel = document.querySelector(".setting-label");
 let selected = 0;
 let controlsOpen = false;
-let musicEnabled = false;
+let musicEnabled = true;
+let gameActive = false;
+const stageMusic = new Audio("assets/sound-stage1.mp3");
+stageMusic.loop = true;
+stageMusic.volume = 0.35;
 let briefingTimer = null;
 
 function select(index) {
@@ -30,10 +34,19 @@ function closeControls() {
   controlsScreen.hidden = true;
   select(2);
 }
-function toggleMusic() {
-  musicEnabled = !musicEnabled;
+function syncMusic() {
   musicLabel.textContent = `MUZYKA: ${musicEnabled ? "ON" : "OFF"}`;
   musicToggle.setAttribute("aria-pressed", String(musicEnabled));
+  if (musicEnabled && gameActive) {
+    stageMusic.play().catch(() => {});
+  } else {
+    stageMusic.pause();
+    if (!gameActive) stageMusic.currentTime = 0;
+  }
+}
+function toggleMusic() {
+  musicEnabled = !musicEnabled;
+  syncMusic();
 }
 function showLevelBriefing(playerCount, onComplete) {
   const briefing = document.createElement("main");
@@ -63,10 +76,15 @@ function showLevelBriefing(playerCount, onComplete) {
 
 function startGame(playerCount) {
   titleScreen.hidden = true;
+  gameActive = true;
+  syncMusic();
   showLevelBriefing(playerCount, () => {
     startMovementTest({ playerCount, onExit: () => {
       titleScreen.hidden = false;
-      select(0);
+      gameActive = false;
+      syncMusic();
+      syncMusic();
+select(0);
     }});
   });
 }
