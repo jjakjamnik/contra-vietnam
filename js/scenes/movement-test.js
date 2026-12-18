@@ -49,6 +49,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       <div class="test-ruler test-ruler-bottom" aria-hidden="true"></div>
       <div class="test-height-ruler" aria-hidden="true"></div>
       <div class="test-pause-overlay" hidden>PAUZA<br><small>P — WZNÓW</small></div>
+      <div class="test-gameover-overlay" hidden>GAME OVER<br><small>ESC — MENU</small></div>
       <div class="test-player"><img alt="Bohater Contra"></div>
       <div class="test-enemies" aria-label="Przeciwnicy"></div>
     </div>
@@ -225,6 +226,48 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   const enemyFrames = [74, 75, 76, 77];
   const enemies = [];
   const enemyShots = [];
+  const livesDisplay = root.querySelector(".life-icons");
+  const gameOverOverlay = root.querySelector(".test-gameover-overlay");
+  let lives = 3;
+  let invulnerabilityTime = 0;
+  let gameOver = false;
+  function renderLives() {
+    livesDisplay.innerHTML = Array.from({ length: lives }, () =>
+      '<img src="assets/sprites/extracted/ContraSheet8/sprite_040.png" alt="">'
+    ).join("");
+    livesDisplay.setAttribute("aria-label", `${lives} ${lives === 1 ? "życie" : "życia"}`);
+  }
+  function clearEnemyShots() {
+    enemyShots.forEach(shot => shot.element.remove());
+    enemyShots.length = 0;
+  }
+  function loseLife() {
+    if (invulnerabilityTime > 0 || gameOver) return;
+    lives = Math.max(0, lives - 1);
+    renderLives();
+    shots.forEach(shot => shot.element.remove());
+    shots.length = 0;
+    clearEnemyShots();
+    fireClock = 0;
+    keys.clear();
+    crouching = false;
+    dropThroughSurface = null;
+    if (lives === 0) {
+      gameOver = true;
+      gameOverOverlay.hidden = false;
+      player.style.opacity = "1";
+      return;
+    }
+    x = startX;
+    y = startY;
+    vy = 0;
+    onGround = true;
+    facing = 1;
+    cameraX = 0;
+    invulnerabilityTime = 2.0;
+    walkClock = 0;
+    airborneKind = "jump";
+  }
   // Żołnierze co około 25–30 m. Dobieramy różne wysokości z platform,
   // które rzeczywiście przebiegają pod daną pozycją.
   const enemyPositions = [15, 42, 69, 96, 127, 154, 181, 205, 240, 270, 295];
@@ -476,6 +519,17 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       shot.y += shot.vy * dt;
       shot.element.style.left = `${shot.x - cameraX}px`;
       shot.element.style.top = `${shot.y}px`;
+      const playerCenterX = x + 27;
+      const playerFeetY = world.clientHeight - (groundBase() + y);
+      const hitPlayer = invulnerabilityTime <= 0 &&
+        Math.abs(shot.x - playerCenterX) <= 23 &&
+        shot.y >= playerFeetY - 96 && shot.y <= playerFeetY + 5;
+      if (hitPlayer) {
+        shot.element.remove();
+        enemyShots.splice(i, 1);
+        loseLife();
+        continue;
+      }
       if (shot.x < cameraX - 30 || shot.x > cameraX + world.clientWidth + 30 ||
           shot.y < -30 || shot.y > world.clientHeight + 30) {
         shot.element.remove();
@@ -485,7 +539,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   }
 
   function tick(time) {
-    if (!running) return;
+    if (!running || gameOver) return;
     if (paused) { last = time; requestAnimationFrame(tick); return; }
     const dt = Math.min((time - last) / 1000 || 0, 0.033);
     last = time;
@@ -579,19 +633,9 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       }
     }
 
-    // At -8 m and below Bill reaches the death boundary. For now, reset the test run;
-    // life deduction will be connected when the real life system is implemented.
+    // Wypadnięcie poza trasę odbiera życie tak samo jak trafienie pociskiem.
     if (y < -4 * VERTICAL_PIXELS_PER_METER) {
-      x = startX;
-      y = startY;
-      vy = 0;
-      onGround = true;
-      dropThroughSurface = null;
-      crouching = false;
-      cameraX = 0;
-      shots.forEach(shot => shot.element.remove());
-      shots.length = 0;
-      fireClock = 0;
+      loseLife();
     }
 
     if (firing) {
@@ -615,6 +659,12 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     updateRuler();
     updateShots(dt);
     updateEnemies(dt);
+    if (invulnerabilityTime > 0) {
+      invulnerabilityTime = Math.max(0, invulnerabilityTime - dt);
+      player.style.opacity = Math.floor(invulnerabilityTime * 10) % 2 === 0 ? "0.35" : "1";
+    } else {
+      player.style.opacity = "1";
+    }
     updateSprite(dt, firing, aim);
     requestAnimationFrame(tick);
   }
@@ -623,6 +673,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     const key = event.key.toLowerCase();
     if (["arrowleft","arrowright","arrowdown","arrowup"," "].includes(key)) event.preventDefault();
     if (key === "escape") { cleanup(); onExit?.(); return; }
+    if (gameOver) return;
     if (key === "p" && !event.repeat) {
       paused = !paused;
       pauseOverlay.hidden = !paused;
