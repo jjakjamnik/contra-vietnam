@@ -91,25 +91,33 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   const collisionLayer = root.querySelector(".test-collision-layer");
   const rulers = [...root.querySelectorAll(".test-ruler")];
   const heightRuler = root.querySelector(".test-height-ruler");
-  const METERS_PER_SOURCE_PIXEL = 0.1; // umowne: 10 px grafiki = 1 m gry
+  // Horizontal scale stays at 10 source pixels per metre. Bill's 109px standing sprite represents 2 vertical metres.
+  const HORIZONTAL_SOURCE_PIXELS_PER_METER = 10;
+  const VERTICAL_PIXELS_PER_METER = 109 / 2;
   const heightRulerMarks = [];
-  // 0 m is the main route baseline; positive heights go upward.
-  for (let meters = -10; meters <= 10; meters += 1) {
-    const mark = document.createElement("span");
-    mark.className = "test-height-mark" + (meters % 5 === 0 ? " is-major" : "") + (meters === 0 ? " is-zero" : "");
-    mark.innerHTML = "<i></i>" + (meters % 5 === 0 ? "<b>" + meters + " m</b>" : "");
-    heightRuler.append(mark);
-    heightRulerMarks.push({ element: mark, meters });
+  function buildHeightRuler() {
+    heightRuler.replaceChildren();
+    heightRulerMarks.length = 0;
+    const minMeter = Math.floor(-groundBase() / VERTICAL_PIXELS_PER_METER);
+    const maxMeter = Math.ceil((world.clientHeight - groundBase()) / VERTICAL_PIXELS_PER_METER);
+    for (let meters = minMeter; meters <= maxMeter; meters += 1) {
+      const mark = document.createElement("span");
+      mark.className = "test-height-mark" + (meters % 5 === 0 ? " is-major" : "") + (meters === 0 ? " is-zero" : "");
+      mark.innerHTML = "<i></i>" + (meters % 5 === 0 || meters === 0 ? "<b>" + meters + " m</b>" : "");
+      heightRuler.append(mark);
+      heightRulerMarks.push({ element: mark, meters });
+    }
   }
   function updateHeightRuler() {
     for (const mark of heightRulerMarks) {
-      const screenY = world.clientHeight - (groundBase() + mark.meters / METERS_PER_SOURCE_PIXEL * stageScale);
+      const screenY = world.clientHeight - (groundBase() + mark.meters * VERTICAL_PIXELS_PER_METER);
       mark.element.style.top = screenY + "px";
       mark.element.style.display = screenY < -8 || screenY > world.clientHeight + 8 ? "none" : "block";
     }
   }
+  buildHeightRuler();
   const rulerMarks = [];
-  const totalMeters = Math.floor(4914 * METERS_PER_SOURCE_PIXEL);
+  const totalMeters = Math.floor(4914 / HORIZONTAL_SOURCE_PIXELS_PER_METER);
   // One tick per metre. The top ruler projects vertical guide lines down through
   // the playfield, making X coordinates easy to transfer to the map.
   for (let meters = 0; meters <= totalMeters; meters += 1) {
@@ -122,7 +130,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     bottomMark.innerHTML = major ? `<i></i><b>${meters} m</b>` : "<i></i>";
     rulers[0].append(topMark);
     rulers[1].append(bottomMark);
-    rulerMarks.push({ elements: [topMark, bottomMark], sourceX: meters / METERS_PER_SOURCE_PIXEL });
+    rulerMarks.push({ elements: [topMark, bottomMark], sourceX: meters * HORIZONTAL_SOURCE_PIXELS_PER_METER });
   }
   function updateRuler() {
     for (const mark of rulerMarks) {
@@ -150,7 +158,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       line.append(number);
       line.style.left = `${surface.start * stageScale}px`;
       line.style.width = `${(surface.end - surface.start) * stageScale}px`;
-      line.style.bottom = `${groundBase() + surface.height * stageScale}px`;
+      line.style.bottom = `${groundBase() + surface.height * VERTICAL_PIXELS_PER_METER}px`;
       collisionLayer.append(line);
     }
   }
@@ -381,7 +389,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       for (const enemy of enemies) {
         if (!enemy.alive) continue;
         const enemyCenterX = enemy.x * 10 * stageScale;
-        const enemyFeetY = world.clientHeight - (groundBase() + enemy.height * stageScale);
+        const enemyFeetY = world.clientHeight - (groundBase() + enemy.height * VERTICAL_PIXELS_PER_METER);
         const insideX = Math.abs(shot.x - enemyCenterX) <= 21;
         const insideY = shot.y >= enemyFeetY - 56 && shot.y <= enemyFeetY + 2;
         if (insideX && insideY) {
@@ -534,9 +542,9 @@ export function startMovementTest({ playerCount = 1, onExit }) {
 
     // At -8 m and below Bill reaches the death boundary. For now, reset the test run;
     // life deduction will be connected when the real life system is implemented.
-    if (y < -8 / METERS_PER_SOURCE_PIXEL * stageScale) {
+    if (y < -4 * VERTICAL_PIXELS_PER_METER) {
       x = startX;
-      y = surfaces[0].height * stageScale;
+      y = (surfaces[0]?.height || 0) * VERTICAL_PIXELS_PER_METER;
       vy = 0;
       onGround = true;
       dropThroughSurface = null;
@@ -620,6 +628,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   function resize() {
     const nextScale = (world.clientHeight * 0.75 * STAGE_ZOOM) / 384;
     stageScale = nextScale;
+    buildHeightRuler();
     stageWidth = 4914 * nextScale;
     x = Math.max(0, Math.min(x, stageWidth - 54));
     sizeStageArtwork();
