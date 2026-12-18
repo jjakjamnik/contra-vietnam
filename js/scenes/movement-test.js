@@ -411,7 +411,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       if (!enemy.alive) continue;
       // Kierunek strzału zależy od położenia Billa: poziomo albo po skosie w górę/dół.
       const enemyCenterX = enemy.x * 10 * stageScale;
-      const enemyFeetY = world.clientHeight - (groundBase() + enemy.height * stageScale);
+      const enemyFeetY = world.clientHeight - (groundBase() + enemy.height * VERTICAL_PIXELS_PER_METER);
       const playerCenterX = x + 27;
       const playerFeetY = world.clientHeight - (groundBase() + y);
       const dx = playerCenterX - enemyCenterX;
@@ -431,7 +431,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
         enemy.image.src = `assets/sprites/extracted/ContraSheet3/sprite_${String(frames[nextFrame]).padStart(3, "0")}.png`;
       }
       enemy.element.style.left = `${enemyCenterX - cameraX - 27}px`;
-      enemy.element.style.bottom = `${groundBase() + enemy.height * stageScale}px`;
+      enemy.element.style.bottom = `${groundBase() + enemy.height * VERTICAL_PIXELS_PER_METER}px`;
       enemy.fireClock -= dt;
       if (enemy.fireClock <= 0) {
         const bullet = document.createElement("span");
@@ -524,7 +524,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
           if (dropThroughSurface && surface.id === dropThroughSurface.id) continue;
           const left = surface.start * HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale;
           const right = surface.end * HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale;
-          const surfaceY = surface.height * stageScale;
+          const surfaceY = surface.height * VERTICAL_PIXELS_PER_METER;
           // Bill must have crossed onto the platform with his centre.
           // Feet overlap alone can snap him back onto the ledge he just left.
           const centerX = x + 27;
