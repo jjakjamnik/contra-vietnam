@@ -57,9 +57,9 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   document.body.append(root);
 
   const world = root.querySelector(".test-world");
-  // Keep the original gameplay scale: collision coordinates and Bill retain
-  // the old 208px vertical reference. The taller preview is artwork only.
-  let stageScale = (world.clientHeight * 0.6) / 208;
+  // Scale the new 384px-tall panorama to the playfield instead of using
+  // the previous 208px artwork reference (which made this panorama oversized).
+  let stageScale = (world.clientHeight * 0.6) / 384;
   let stageWidth = 4914 * stageScale;
   const groundBase = () => world.clientHeight * 0.34;
   let cameraX = 0;
@@ -78,7 +78,6 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       part.style.filter = "url(#stage-sharpen-150)";
     }
     stageBackground2.style.left = `${firstWidth * stageScale}px`;
-    x = Math.max(0, Math.min(x, stageWidth - 54));
   }
   const onArtworkLoaded = () => {
     if (stageBackground.complete && stageBackground.naturalWidth && stageBackground2.complete && stageBackground2.naturalWidth) sizeStageArtwork();
@@ -601,8 +600,19 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     if (key === "arrowright") facing = 1;
   }
   function keyup(event) { keys.delete(event.key.toLowerCase()); }
+  // Never keep a movement key stuck if the browser loses focus or the tab
+  // becomes hidden before its matching keyup event is delivered.
+  function clearHeldKeys() {
+    keys.clear();
+    moveDirection = 0;
+    previousMoveDirection = 0;
+    crouching = false;
+  }
+  function onVisibilityChange() {
+    if (document.hidden) clearHeldKeys();
+  }
   function resize() {
-    const nextScale = (world.clientHeight * 0.6) / 208;
+    const nextScale = (world.clientHeight * 0.6) / 384;
     stageScale = nextScale;
     stageWidth = 4914 * nextScale;
     x = Math.max(0, Math.min(x, stageWidth - 54));
@@ -615,6 +625,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     running = false;
     window.removeEventListener("keydown", keydown);
     window.removeEventListener("keyup", keyup);
+    window.removeEventListener("blur", clearHeldKeys);
+    document.removeEventListener("visibilitychange", onVisibilityChange);
     window.removeEventListener("resize", resize);
     shots.forEach(shot => shot.element.remove());
     enemyShots.forEach(shot => shot.element.remove());
@@ -623,6 +635,8 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   }
   window.addEventListener("keydown", keydown);
   window.addEventListener("keyup", keyup);
+  window.addEventListener("blur", clearHeldKeys);
+  document.addEventListener("visibilitychange", onVisibilityChange);
   window.addEventListener("resize", resize);
   requestAnimationFrame(tick);
 }
