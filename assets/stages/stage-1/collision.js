@@ -9,11 +9,10 @@ export const STAGE_1_COLLISION = {
     { id: "platform-3", start: 56, end: 61, height: -0.5 },
     { id: "platform-4", start: 58, end: 67, height: 2.5 },
     { id: "platform-5", start: 63, end: 76, height: 1.5 },
-    { id: "platform-6", start: 69, end: 83, height: 2.1 },
-    // Odcinki 7-10: wstępne odczytanie kolejnych półek terenu z panoramy.
-    { id: "platform-7", start: 83, end: 96, height: 1.5 },
-    { id: "platform-8", start: 96, end: 108, height: -1 },
-    { id: "platform-9", start: 108, end: 122, height: 2.5 },
-    { id: "platform-10", start: 122, end: 138, height: 1.5 }
+    { id: "platform-6", start: 69, end: 83, height: 2.2 },
+    { id: "platform-7", start: 76, end: 86, height: 3.7 },
+    { id: "platform-8", start: 61, end: 154, height: -1.2 },
+    { id: "platform-9", start: 97, end: 103, height: -1.1 },
+    { id: "platform-10", start: 105, end: 151, height: 2.2 }
   ]
 };
