@@ -183,10 +183,11 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     spriteCache.set(n, cached);
     if (cached.decode) cached.decode().catch(() => {});
   }
-  const startX = Math.max(30, world.clientWidth * 0.18);
+  const startX = 8 * HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale;
+  const startY = -1 * VERTICAL_PIXELS_PER_METER;
   let x = startX;
   const startingSurface = surfaces.find(surface => (x + 27) / (HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale) >= surface.start && (x + 27) / (HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale) <= surface.end);
-  let y = (startingSurface?.height || 0) * stageScale; // start on the first platform
+  let y = startY; // Bill starts at 8 m horizontally and -1 m vertically
   let vy = 0; // positive means upward
   let facing = 1;
   let onGround = true;
@@ -544,7 +545,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     // life deduction will be connected when the real life system is implemented.
     if (y < -4 * VERTICAL_PIXELS_PER_METER) {
       x = startX;
-      y = (surfaces[0]?.height || 0) * VERTICAL_PIXELS_PER_METER;
+      y = startY;
       vy = 0;
       onGround = true;
       dropThroughSurface = null;
