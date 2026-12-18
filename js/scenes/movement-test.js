@@ -159,8 +159,20 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       line.style.left = `${surface.start * HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale}px`;
       line.style.width = `${(surface.end - surface.start) * HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale}px`;
       line.style.bottom = `${groundBase() + surface.height * VERTICAL_PIXELS_PER_METER}px`;
+      if (surface.endHeight !== undefined) {
+        const rise = (surface.endHeight - surface.height) * VERTICAL_PIXELS_PER_METER;
+        const width = (surface.end - surface.start) * HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale;
+        line.style.transform = `rotate(${-Math.atan2(rise, width) * 180 / Math.PI}deg)`;
+        line.style.transformOrigin = "left bottom";
+      }
       collisionLayer.append(line);
     }
+  }
+
+  function surfaceHeightAt(surface, meterX) {
+    if (surface.endHeight === undefined) return surface.height;
+    const progress = Math.max(0, Math.min(1, (meterX - surface.start) / (surface.end - surface.start)));
+    return surface.height + (surface.endHeight - surface.height) * progress;
   }
 
   function surfaceAt(worldX) {
@@ -169,7 +181,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     // Where a lower/upper ledge overlaps the main route, keep Bill on the
     // surface whose height is closest to his current feet position.
     return candidates.sort((a, b) =>
-      Math.abs(a.height * VERTICAL_PIXELS_PER_METER - y) - Math.abs(b.height * VERTICAL_PIXELS_PER_METER - y)
+      Math.abs(surfaceHeightAt(a, meterX) * VERTICAL_PIXELS_PER_METER - y) - Math.abs(surfaceHeightAt(b, meterX) * VERTICAL_PIXELS_PER_METER - y)
     )[0] || null;
   }
 
@@ -219,9 +231,9 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     const candidates = surfaces.filter(surface => meterX >= surface.start && meterX <= surface.end);
     const preferredHeight = preferredEnemyHeights[index];
     const surface = candidates.sort((a, b) =>
-      Math.abs(a.height - preferredHeight) - Math.abs(b.height - preferredHeight)
+      Math.abs(surfaceHeightAt(a, meterX) - preferredHeight) - Math.abs(surfaceHeightAt(b, meterX) - preferredHeight)
     )[0];
-    return surface ? { type: "shooting", x, height: surface.height, direction: 1 } : null;
+    return surface ? { type: "shooting", x, height: surfaceHeightAt(surface, meterX), direction: 1 } : null;
   }).filter(Boolean);
   for (const spec of enemySpecs) {
     const element = document.createElement("div");
@@ -495,9 +507,9 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       const nextX = Math.max(0, Math.min(stageWidth - 54, x + moveDirection * speed * dt));
       const currentSurface = surfaceAt(x + 27);
       const nextSurface = surfaceAt(nextX + 27);
-      if (nextSurface && currentSurface && Math.abs(nextSurface.height - currentSurface.height) * stageScale <= 14 * stageScale) {
+      if (nextSurface && currentSurface && Math.abs(surfaceHeightAt(nextSurface, (nextX + 27) / (HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale)) - surfaceHeightAt(currentSurface, (x + 27) / (HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale))) * VERTICAL_PIXELS_PER_METER <= 14) {
         x = nextX;
-        y = nextSurface.height * VERTICAL_PIXELS_PER_METER;
+        y = surfaceHeightAt(nextSurface, (nextX + 27) / (HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale)) * VERTICAL_PIXELS_PER_METER;
       } else if (nextSurface && currentSurface) {
         // A ledge at a different height is not an automatic step. Let Bill
         // walk off the current platform edge, then enter the fall state.
@@ -527,11 +539,12 @@ export function startMovementTest({ playerCount = 1, onExit }) {
           if (dropThroughSurface && surface.id === dropThroughSurface.id) continue;
           const left = surface.start * HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale;
           const right = surface.end * HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale;
-          const surfaceY = surface.height * VERTICAL_PIXELS_PER_METER;
-          // Bill must have crossed onto the platform with his centre.
-          // Feet overlap alone can snap him back onto the ledge he just left.
+          // Bill must cross the actual height of the surface at his centre,
+          // including platforms that rise or descend along their length.
           const centerX = x + 27;
           const centerOnSurface = centerX >= left && centerX <= right;
+          const centerMeterX = centerX / (HORIZONTAL_SOURCE_PIXELS_PER_METER * stageScale);
+          const surfaceY = surfaceHeightAt(surface, centerMeterX) * VERTICAL_PIXELS_PER_METER;
           if (centerOnSurface && previousY >= surfaceY && y <= surfaceY) {
             y = surfaceY;
             vy = 0;
