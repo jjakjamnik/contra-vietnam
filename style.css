@@ -139,8 +139,8 @@ body {
 
 .title-screen[hidden] { display:none !important; }
 .movement-test {
-  width:min(100vw, calc(100svh * 4 / 3), 960px);
-  aspect-ratio:4/3;
+  width:min(100vw, calc(100svh * 16 / 9), 1440px);
+  aspect-ratio:16/9;
   position:relative;
   overflow:hidden;
   background:#080d18;
