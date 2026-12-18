@@ -83,8 +83,7 @@ function startGame(playerCount) {
       titleScreen.hidden = false;
       gameActive = false;
       syncMusic();
-      syncMusic();
-select(0);
+      select(0);
     }});
   });
 }
@@ -126,4 +125,5 @@ window.addEventListener("keydown", (event) => {
   }
 });
 
+syncMusic();
 select(0);
