@@ -6,6 +6,9 @@ export const STAGE_1_COLLISION = {
   surfaces: [
     { id: "platform-1", start: 0, end: 34, height: -1 },
     { id: "platform-2", start: 39, end: 56, height: -1 },
-    { id: "platform-3", start: 56, end: 61, height: 0 }
+    { id: "platform-3", start: 56, end: 61, height: -0.5 },
+    { id: "platform-4", start: 58, end: 67, height: 2.5 },
+    { id: "platform-5", start: 63, end: 76, height: 1.5 },
+    { id: "platform-6", start: 69, end: 83, height: 2.1 }
   ]
 };
