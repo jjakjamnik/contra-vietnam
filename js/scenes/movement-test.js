@@ -59,7 +59,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   const world = root.querySelector(".test-world");
   // Scale the new 384px-tall panorama to the playfield instead of using
   // the previous 208px artwork reference (which made this panorama oversized).
-  const STAGE_ZOOM = 2.5;
+  const STAGE_ZOOM = 1.6;
   let stageScale = (world.clientHeight * 0.75 * STAGE_ZOOM) / 384;
   let stageWidth = 4914 * stageScale;
   const groundBase = () => world.clientHeight * 0.34;
