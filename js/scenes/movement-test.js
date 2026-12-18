@@ -391,8 +391,10 @@ export function startMovementTest({ playerCount = 1, onExit }) {
         if (!enemy.alive) continue;
         const enemyCenterX = enemy.x * 10 * stageScale;
         const enemyFeetY = world.clientHeight - (groundBase() + enemy.height * VERTICAL_PIXELS_PER_METER);
-        const insideX = Math.abs(shot.x - enemyCenterX) <= 21;
-        const insideY = shot.y >= enemyFeetY - 56 && shot.y <= enemyFeetY + 2;
+        // Hitbox obejmuje całą sylwetkę przeciwnika, od stóp do głowy.
+        // Pocisk z karabinu leci wyżej niż dolne 56 pikseli postaci.
+        const insideX = Math.abs(shot.x - enemyCenterX) <= 36;
+        const insideY = shot.y >= enemyFeetY - 112 && shot.y <= enemyFeetY + 4;
         if (insideX && insideY) {
           enemy.alive = false;
           enemy.element.remove();
