@@ -341,7 +341,12 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     player.dataset.aim = aim.pose;
   }
 
+  const gunshotSound = new Audio("assets/gun-shot-sound.mp3");
+  gunshotSound.volume = 0.55;
   function spawnShot(aim) {
+    const sound = gunshotSound.cloneNode();
+    sound.volume = gunshotSound.volume;
+    sound.play().catch(() => {});
     const shot = document.createElement("img");
     shot.className = "test-shot";
     shot.src = "assets/sprites/extracted/ContraSheet8/sprite_077.png";
