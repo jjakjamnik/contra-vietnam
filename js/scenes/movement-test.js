@@ -75,7 +75,7 @@ export function startMovementTest({ playerCount = 1, onExit }) {
     for (const part of [stageBackground, stageBackground2]) {
       part.style.width = `${part.naturalWidth * stageScale}px`;
       part.style.height = `${part.naturalHeight * stageScale}px`;
-      part.style.bottom = `${groundBase() - 50 * stageScale}px`;
+      part.style.bottom = `${groundBase() - 50 * stageScale - 30}px`;
       part.style.filter = "url(#stage-sharpen-150)";
     }
     stageBackground2.style.left = `${firstWidth * stageScale}px`;
