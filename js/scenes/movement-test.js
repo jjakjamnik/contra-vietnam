@@ -272,28 +272,38 @@ export function startMovementTest({ playerCount = 1, onExit }) {
   // Stałe pozycje przeciwników: przypisane do wskazanych przez użytkownika platform.
   // Gdy użytkownik podał tylko numer platformy, ustawiamy żołnierza mniej więcej pośrodku.
   const enemyPlacements = [
-    { platform: 2, x: 52 },
-    { platform: 12, x: 97.25 },
-    { platform: 9, x: 100 },
-    { platform: 8, x: 124 },
-    { platform: 10, x: 150 },
-    { platform: 16, x: 202 },
-    { platform: 24, x: 240 },
-    { platform: 29, x: 295 },
-    { platform: 22, x: 320 },
-    { platform: 27, x: 344 },
-    { platform: 31, x: 344 },
-    { platform: 27, x: 411 },
-    { platform: 33, x: 436 },
-    { platform: 37, x: 427 }
+    { platform: 2, x: 52, type: "shooting" },
+    // Pierwsze nowe typy dopiero od 80 m, żeby początek trasy był spokojniejszy.
+    { platform: 8, x: 82, type: "running" },
+    { platform: 11, x: 90, type: "running" },
+    { platform: 12, x: 97.25, type: "shooting" },
+    { platform: 9, x: 100, type: "shooting" },
+    { platform: 8, x: 124, type: "shooting" },
+    { platform: 10, x: 150, type: "shooting" },
+    { platform: 16, x: 202, type: "shooting" },
+    { platform: 24, x: 240, type: "shooting" },
+    { platform: 29, x: 295, type: "shooting" },
+    { platform: 22, x: 320, type: "shooting" },
+    { platform: 27, x: 344, type: "shooting" },
+    { platform: 31, x: 344, type: "shooting" },
+    { platform: 27, x: 411, type: "shooting" },
+    { platform: 33, x: 436, type: "shooting" },
+    { platform: 37, x: 427, type: "shooting" }
   ];
-  const enemySpecs = enemyPlacements.map(({ platform, x }) => {
+  const enemySpecs = enemyPlacements.map(({ platform, x, type = "shooting" }) => {
     const surface = surfaces.find(item => item.id === `platform-${platform}`);
     if (!surface || x < surface.start || x > surface.end) {
       console.warn(`Nieprawidłowa pozycja przeciwnika na platformie ${platform} przy ${x} m`);
       return null;
     }
-    return { type: "shooting", x, height: surfaceHeightAt(surface, x), direction: 1 };
+    return {
+      type,
+      x,
+      height: surfaceHeightAt(surface, x),
+      direction: 1,
+      platformStart: surface.start,
+      platformEnd: surface.end
+    };
   }).filter(Boolean);
   for (const spec of enemySpecs) {
     const element = document.createElement("div");
@@ -310,6 +320,9 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       x: spec.x,
       height: spec.height,
       direction: spec.direction,
+      platformStart: spec.platformStart,
+      platformEnd: spec.platformEnd,
+      baseX: spec.x,
       frameClock: 0,
       frameIndex: -1,
       fireClock: 0.4 + (enemies.length % 4) * 0.3,
@@ -494,19 +507,35 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       enemy.direction = dx < 0 ? -1 : 1;
       const verticalAim = Math.abs(dy) > 34;
       const aimY = verticalAim ? (dy < 0 ? -1 : 1) : 0;
-      const frames = verticalAim
-        ? (aimY < 0
-            ? (enemy.direction < 0 ? [1, 3] : [2, 4])
-            : (enemy.direction < 0 ? [8, 8] : [9, 9]))
-        : (enemy.direction < 0 ? [5, 7] : [6, 10]);
+      // Biegacze ruszają w stronę Billa, ale pozostają na przypisanej platformie.
+      if (enemy.type === "running") {
+        const patrolMin = Math.max(enemy.platformStart, enemy.baseX - 3.5) * 10 * stageScale;
+        const patrolMax = Math.min(enemy.platformEnd, enemy.baseX + 3.5) * 10 * stageScale;
+        const targetDirection = dx < 0 ? -1 : 1;
+        enemy.direction = targetDirection;
+        enemy.x += targetDirection * 0.72 * 10 * dt;
+        enemy.x = Math.max(patrolMin, Math.min(patrolMax, enemy.x));
+        if ((enemy.x <= patrolMin && targetDirection < 0) || (enemy.x >= patrolMax && targetDirection > 0)) {
+          enemy.direction *= -1;
+        }
+      }
+      const frames = enemy.type === "running"
+        ? (enemy.direction < 0 ? [11, 12, 13, 14] : [11, 12, 13, 14])
+        : verticalAim
+          ? (aimY < 0
+              ? (enemy.direction < 0 ? [1, 3] : [2, 4])
+              : (enemy.direction < 0 ? [8, 8] : [9, 9]))
+          : (enemy.direction < 0 ? [5, 7] : [6, 10]);
       enemy.frameClock += dt;
-      const nextFrame = Math.floor(enemy.frameClock / 0.24) % frames.length;
+      const nextFrame = Math.floor(enemy.frameClock / (enemy.type === "running" ? 0.14 : 0.24)) % frames.length;
       if (nextFrame !== enemy.frameIndex) {
         enemy.frameIndex = nextFrame;
         enemy.image.src = `assets/sprites/extracted/ContraSheet3/sprite_${String(frames[nextFrame]).padStart(3, "0")}.png`;
       }
       enemy.element.style.left = `${enemyCenterX - cameraX - 27}px`;
       enemy.element.style.bottom = `${groundBase() + enemy.height * VERTICAL_PIXELS_PER_METER}px`;
+      enemy.element.classList.toggle("face-left", enemy.direction < 0);
+      if (enemy.type === "running") continue;
       enemy.fireClock -= dt;
       if (enemy.fireClock <= 0) {
         const bullet = document.createElement("span");
