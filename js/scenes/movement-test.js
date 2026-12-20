@@ -511,13 +511,11 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       if (enemy.type === "running") {
         const patrolMin = Math.max(enemy.platformStart, enemy.baseX - 3.5);
         const patrolMax = Math.min(enemy.platformEnd, enemy.baseX + 3.5);
-        const targetDirection = dx < 0 ? -1 : 1;
-        enemy.direction = targetDirection;
-        enemy.x += targetDirection * 0.72 * dt;
+        if (enemy.x <= patrolMin) enemy.direction = 1;
+        else if (enemy.x >= patrolMax) enemy.direction = -1;
+        else enemy.direction = dx < 0 ? -1 : 1;
+        enemy.x += enemy.direction * 0.72 * dt;
         enemy.x = Math.max(patrolMin, Math.min(patrolMax, enemy.x));
-        if ((enemy.x <= patrolMin && targetDirection < 0) || (enemy.x >= patrolMax && targetDirection > 0)) {
-          enemy.direction *= -1;
-        }
       }
       const frames = enemy.type === "running"
         ? (enemy.direction < 0 ? [11, 12, 13, 14] : [11, 12, 13, 14])
