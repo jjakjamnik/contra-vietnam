@@ -509,11 +509,11 @@ export function startMovementTest({ playerCount = 1, onExit }) {
       const aimY = verticalAim ? (dy < 0 ? -1 : 1) : 0;
       // Biegacze ruszają w stronę Billa, ale pozostają na przypisanej platformie.
       if (enemy.type === "running") {
-        const patrolMin = Math.max(enemy.platformStart, enemy.baseX - 3.5) * 10 * stageScale;
-        const patrolMax = Math.min(enemy.platformEnd, enemy.baseX + 3.5) * 10 * stageScale;
+        const patrolMin = Math.max(enemy.platformStart, enemy.baseX - 3.5);
+        const patrolMax = Math.min(enemy.platformEnd, enemy.baseX + 3.5);
         const targetDirection = dx < 0 ? -1 : 1;
         enemy.direction = targetDirection;
-        enemy.x += targetDirection * 0.72 * 10 * dt;
+        enemy.x += targetDirection * 0.72 * dt;
         enemy.x = Math.max(patrolMin, Math.min(patrolMax, enemy.x));
         if ((enemy.x <= patrolMin && targetDirection < 0) || (enemy.x >= patrolMax && targetDirection > 0)) {
           enemy.direction *= -1;
